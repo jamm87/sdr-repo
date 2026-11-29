@@ -1,0 +1,41 @@
+name: Verificar enlaces
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # lunes, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # guardar data/estado_enlaces.csv
+  actions: write    # relanzar la publicación
+
+concurrency:
+  group: verificar
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comprobar los enlaces
+        run: python3 scripts/verificar_enlaces.py
+      - name: Regenerar el JSON
+        run: python3 scripts/csv_a_json.py
+      - name: Guardar el resultado y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/estado_enlaces.csv data/receptores.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Verificación de enlaces"
+          git pull --rebase
+          git push
+          # Un push hecho con el token de Actions no dispara otros workflows.
+          gh workflow run pages.yml --ref main

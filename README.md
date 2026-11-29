@@ -13,6 +13,21 @@ python3 scripts/csv_a_json.py      # genera data/receptores.json
 python3 -m http.server 8000        # y abre http://localhost:8000
 ```
 
+## Verificación de enlaces
+
+El workflow `verificar.yml` comprueba todos los enlaces cada lunes (y a mano desde **Actions → Verificar enlaces → Run workflow**), guarda el resultado en `data/estado_enlaces.csv` y vuelve a publicar la web.
+
+| Estado | Significado | ¿Se oculta en la web? |
+|---|---|---|
+| ok | Responde con normalidad | No |
+| restringido | 401, 403, login o acceso restringido (también por país) | Sí, desde la primera detección |
+| caido | No responde o devuelve error | Sí, tras 3 comprobaciones seguidas |
+| dudoso | Desafío antibots, certificado no válido, límite de peticiones | No |
+
+No se borra nada de `receptores.csv`: un enlace oculto reaparece cuando vuelve a responder. Las restricciones por país dependen del lugar desde el que se comprueba (los servidores de GitHub, normalmente en EE. UU.).
+
+En local: `python3 scripts/verificar_enlaces.py`
+
 ## Publicar en GitHub Pages
 
 1. Sube el repo a GitHub (rama `main`).

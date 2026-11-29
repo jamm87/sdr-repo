@@ -12,6 +12,8 @@ import sys
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ORIGEN = RAIZ / "data" / "receptores.csv"
 DESTINO = RAIZ / "data" / "receptores.json"
+ESTADO = RAIZ / "data" / "estado_enlaces.csv"
+MAX_FALLOS = 3  # comprobaciones seguidas sin respuesta antes de ocultar un enlace
 
 COLUMNAS = [
     "nombre", "enlace", "pais", "localidad", "tipo", "bandas",
@@ -29,6 +31,18 @@ def num(valor):
         return None
 
 
+def ocultos():
+    """Enlaces que no se publican según la última verificación."""
+    if not ESTADO.exists():
+        return set()
+    with ESTADO.open(encoding="utf-8", newline="") as f:
+        return {
+            r["enlace"] for r in csv.DictReader(f)
+            if r["estado"] == "restringido"
+            or (r["estado"] == "caido" and int(r["fallos_seguidos"] or 0) >= MAX_FALLOS)
+        }
+
+
 def main():
     with ORIGEN.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.DictReader(f)
@@ -37,8 +51,11 @@ def main():
             sys.exit(f"Faltan columnas en el CSV: {faltan}")
         filas = list(lector)
 
+    excluir = ocultos()
     salida = []
     for i, f in enumerate(filas, start=1):
+        if f["enlace"].strip() in excluir:
+            continue
         salida.append({
             "id": i,
             "nombre": f["nombre"].strip(),
@@ -60,7 +77,8 @@ def main():
         encoding="utf-8",
     )
     con_coord = sum(1 for s in salida if s["lat"] is not None)
-    print(f"{len(salida)} receptores -> {DESTINO.relative_to(RAIZ)} ({con_coord} con coordenadas)")
+    print(f"{len(salida)} receptores -> {DESTINO.relative_to(RAIZ)} ({con_coord} con coordenadas, "
+          f"{len(filas) - len(salida)} ocultos por la verificación de enlaces)")
 
 
 if __name__ == "__main__":
