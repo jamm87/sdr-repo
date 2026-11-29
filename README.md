@@ -21,7 +21,7 @@ El workflow `verificar.yml` comprueba todos los enlaces cada lunes (y a mano des
 |---|---|---|
 | ok | Responde con normalidad | No |
 | restringido | 401, 403, login o acceso restringido (también por país) | Sí, desde la primera detección |
-| caido | No responde o devuelve error | Sí, tras 3 comprobaciones seguidas |
+| caido | No responde o devuelve error | Sí, tras 3 comprobaciones fallidas en días distintos y al menos 14 días caído |
 | dudoso | Desafío antibots, certificado no válido, límite de peticiones | No |
 
 No se borra nada de `receptores.csv`: un enlace oculto reaparece cuando vuelve a responder. Las restricciones por país dependen del lugar desde el que se comprueba (los servidores de GitHub, normalmente en EE. UU.).

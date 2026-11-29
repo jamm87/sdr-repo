@@ -5,6 +5,7 @@ Uso:  python3 scripts/csv_a_json.py
 Solo usa la biblioteca estándar de Python.
 """
 import csv
+import datetime
 import json
 import pathlib
 import sys
@@ -13,7 +14,8 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ORIGEN = RAIZ / "data" / "receptores.csv"
 DESTINO = RAIZ / "data" / "receptores.json"
 ESTADO = RAIZ / "data" / "estado_enlaces.csv"
-MAX_FALLOS = 3  # comprobaciones seguidas sin respuesta antes de ocultar un enlace
+MAX_FALLOS = 3   # comprobaciones (en días distintos) seguidas sin respuesta
+MIN_DIAS = 14    # y al menos estos días caído antes de ocultar un enlace
 
 COLUMNAS = [
     "nombre", "enlace", "pais", "localidad", "tipo", "bandas",
@@ -35,11 +37,18 @@ def ocultos():
     """Enlaces que no se publican según la última verificación."""
     if not ESTADO.exists():
         return set()
+    limite = (datetime.date.today() - datetime.timedelta(days=MIN_DIAS)).isoformat()
+
+    def caido_hace_tiempo(r):
+        desde = r.get("caido_desde") or ""
+        return (int(r.get("fallos_seguidos") or 0) >= MAX_FALLOS
+                and bool(desde) and desde <= limite)
+
     with ESTADO.open(encoding="utf-8", newline="") as f:
         return {
             r["enlace"] for r in csv.DictReader(f)
             if r["estado"] == "restringido"
-            or (r["estado"] == "caido" and int(r["fallos_seguidos"] or 0) >= MAX_FALLOS)
+            or (r["estado"] == "caido" and caido_hace_tiempo(r))
         }
 
 

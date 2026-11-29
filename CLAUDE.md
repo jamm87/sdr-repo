@@ -8,7 +8,7 @@ Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) co
 - `data/receptores.json` — generado desde el CSV con `scripts/csv_a_json.py`. No editarlo a mano.
 - `index.html`, `assets/app.js`, `assets/style.css` — sitio estático. Leaflet + Leaflet.markercluster por CDN. Sin build, sin npm.
 - `.github/workflows/pages.yml` — genera el JSON y publica en Pages en cada push a `main`.
-- `data/estado_enlaces.csv` — generado por `scripts/verificar_enlaces.py`. No editarlo a mano. `csv_a_json.py` oculta los enlaces `restringido` y los `caido` con 3 fallos seguidos.
+- `data/estado_enlaces.csv` — generado por `scripts/verificar_enlaces.py`. No editarlo a mano. `csv_a_json.py` oculta los enlaces `restringido` y los `caido` con 3 fallos seguidos (en días distintos) y al menos 14 días caídos.
 - `.github/workflows/verificar.yml` — verificación semanal de enlaces.
 - `docs/REVISION_DATOS.md` — incidencias detectadas en los datos, pendientes de decisión.
 

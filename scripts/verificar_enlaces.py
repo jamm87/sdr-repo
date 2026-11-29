@@ -27,7 +27,7 @@ from collections import Counter
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ORIGEN = RAIZ / "data" / "receptores.csv"
 ESTADO = RAIZ / "data" / "estado_enlaces.csv"
-CAMPOS = ["enlace", "estado", "codigo", "motivo", "fallos_seguidos", "comprobado"]
+CAMPOS = ["enlace", "estado", "codigo", "motivo", "fallos_seguidos", "caido_desde", "comprobado"]
 
 AGENTE = "sdr-enlaces-verificador/1.0"
 ESPERA = 20                 # segundos por petición
@@ -143,11 +143,17 @@ def main():
         w.writeheader()
         for u in enlaces:
             estado, codigo, motivo = resultados[u]
-            fallos = 0
+            previo = anterior.get(u, {})
+            fallos, desde = 0, ""
             if estado == "caido":
-                fallos = int(anterior.get(u, {}).get("fallos_seguidos") or 0) + 1
+                if previo.get("estado") == "caido":
+                    # Varias pasadas el mismo día cuentan como un solo fallo.
+                    fallos = int(previo.get("fallos_seguidos") or 0) + (previo.get("comprobado") != ahora)
+                    desde = previo.get("caido_desde") or ahora
+                else:
+                    fallos, desde = 1, ahora
             w.writerow({"enlace": u, "estado": estado, "codigo": codigo, "motivo": motivo,
-                        "fallos_seguidos": fallos, "comprobado": ahora})
+                        "fallos_seguidos": fallos, "caido_desde": desde, "comprobado": ahora})
 
 
 if __name__ == "__main__":
