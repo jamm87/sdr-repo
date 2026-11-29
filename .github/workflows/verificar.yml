@@ -2,12 +2,13 @@ name: Verificar enlaces
 
 on:
   schedule:
-    - cron: "17 4 * * 1"   # lunes, 04:17 UTC
+    - cron: "17 4 * * 1,4"   # lunes y jueves, 04:17 UTC
   workflow_dispatch:
 
 permissions:
   contents: write   # guardar data/estado_enlaces.csv
   actions: write    # relanzar la publicación
+  issues: write     # mantener al día el informe
 
 concurrency:
   group: verificar
@@ -17,18 +18,43 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ETIQUETA: informe-enlaces
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Guardar el estado anterior
+        run: cp data/estado_enlaces.csv "$RUNNER_TEMP/anterior.csv" 2>/dev/null || true
       - name: Comprobar los enlaces
         run: python3 scripts/verificar_enlaces.py
       - name: Regenerar el JSON
         run: python3 scripts/csv_a_json.py
+      - name: Preparar el informe
+        run: |
+          {
+            echo "_Informe automático de la acción [Verificar enlaces](${{ github.server_url }}/${{ github.repository }}/actions/workflows/verificar.yml). Se reescribe en cada pasada._"
+            echo
+            echo "## Enlaces"
+            python3 scripts/informe_enlaces.py --anterior "$RUNNER_TEMP/anterior.csv"
+            echo "## Datos"
+            python3 scripts/validar_datos.py --markdown || true
+          } > "$RUNNER_TEMP/informe.md"
+          # Las issues admiten como mucho 65.536 caracteres.
+          head -c 60000 "$RUNNER_TEMP/informe.md" > "$RUNNER_TEMP/issue.md"
+          cat "$RUNNER_TEMP/informe.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Actualizar la issue del informe
+        run: |
+          gh label create "$ETIQUETA" --color 0969da --description "Informe automático de enlaces y datos" 2>/dev/null || true
+          numero=$(gh issue list --label "$ETIQUETA" --state open --json number --jq '.[0].number')
+          if [ -n "$numero" ]; then
+            gh issue edit "$numero" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "Estado de los enlaces" --label "$ETIQUETA" --body-file "$RUNNER_TEMP/issue.md"
+          fi
       - name: Guardar el resultado y publicar
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

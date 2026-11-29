@@ -1,0 +1,29 @@
+name: Validar datos
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/receptores.csv", "scripts/**"]
+  pull_request:
+    paths: ["data/receptores.csv", "scripts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Revisar data/receptores.csv
+        run: |
+          set +e
+          python3 scripts/validar_datos.py --markdown > "$RUNNER_TEMP/informe.md"
+          codigo=$?
+          cat "$RUNNER_TEMP/informe.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/validar_datos.py | grep '^ERROR' | sed 's/^/::error::/'
+          exit $codigo

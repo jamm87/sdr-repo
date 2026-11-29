@@ -15,7 +15,7 @@ python3 -m http.server 8000        # y abre http://localhost:8000
 
 ## Verificación de enlaces
 
-El workflow `verificar.yml` comprueba todos los enlaces cada lunes (y a mano desde **Actions → Verificar enlaces → Run workflow**), guarda el resultado en `data/estado_enlaces.csv` y vuelve a publicar la web.
+El workflow `verificar.yml` comprueba todos los enlaces los lunes y jueves (y a mano desde **Actions → Verificar enlaces → Run workflow**), guarda el resultado en `data/estado_enlaces.csv` y vuelve a publicar la web.
 
 | Estado | Significado | ¿Se oculta en la web? |
 |---|---|---|
@@ -27,6 +27,12 @@ El workflow `verificar.yml` comprueba todos los enlaces cada lunes (y a mano des
 No se borra nada de `receptores.csv`: un enlace oculto reaparece cuando vuelve a responder. Las restricciones por país dependen del lugar desde el que se comprueba (los servidores de GitHub, normalmente en EE. UU.).
 
 En local: `python3 scripts/verificar_enlaces.py`
+
+Tras cada pasada, la acción reescribe la issue **Estado de los enlaces** (etiqueta `informe-enlaces`): cambios desde la pasada anterior, enlaces ocultos, dudosos y caídos, y las incidencias de los datos. El mismo informe queda en el resumen de cada ejecución.
+
+## Validación de datos
+
+`python3 scripts/validar_datos.py` revisa `data/receptores.csv` y lista incidencias por número de línea. Los **errores** (columnas, tipo o bandas desconocidos, enlaces que no son http/https, coordenadas imposibles o `0,0`) hacen fallar la acción `validar.yml`, que corre en cada cambio del CSV o de los scripts. Los **avisos** (duplicados del mismo servidor, país vacío, locator `JJ00`, texto con codificación rota, celdas enormes) solo se informan: hay que decidirlos a mano.
 
 ## Publicar en GitHub Pages
 
