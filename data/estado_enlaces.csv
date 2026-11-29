@@ -65,8 +65,8 @@ http://21295.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://21295.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://22545.proxy.kiwisdr.com/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://22545.proxy.kiwisdr.com:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
-http://22568.proxy.kiwisdr.com/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
-http://22568.proxy.kiwisdr.com:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
+http://22568.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
+http://22568.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 https://listen.sadarc.org/,ok,200,,0,,2026-11-29
 http://vk1cm.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://125.63.23.164:8073/,ok,200,,0,,2026-11-29
@@ -160,9 +160,9 @@ http://on0nr-sdr.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://owrx.mttnvds.be/,ok,200,,0,,2026-11-29
 https://sdr.on1ms.online/,ok,200,,0,,2026-11-29
 http://81.242.146.94:8073/,ok,200,,0,,2026-11-29
-http://watou.on4ipr.be:8073/,caido,,sin respuesta (ConnectionRefusedError),1,2026-11-29,2026-11-29
+http://watou.on4ipr.be:8073/,ok,200,,0,,2026-11-29
 http://nieuwkerke.on4ipr.be:8074/,ok,200,,0,,2026-11-29
-http://watou.on4ipr.be:8076/,ok,200,,0,,2026-11-29
+http://watou.on4ipr.be:8076/,caido,,sin respuesta (ConnectionRefusedError),1,2026-11-29,2026-11-29
 http://nieuwkerke.on4ipr.be:8073/,ok,200,,0,,2026-11-29
 http://on4cdj-kiwi.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://kiwi.on4cdj.be:8073/,ok,200,,0,,2026-11-29
@@ -196,7 +196,7 @@ http://pu3alk.com.br:9001/,ok,200,,0,,2026-11-29
 http://py7nmcaruarupe.ddns.net:81/,ok,200,,0,,2026-11-29
 http://sdrchapeco.ddns.net:8181/,ok,200,,0,,2026-11-29
 http://websdr.ddns.com.br:8080/,ok,200,,0,,2026-11-29
-http://22702.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
+http://22702.proxy.kiwisdr.com/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
 http://pu2swx.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://itajai.sdr.net.br:8901/,ok,200,,0,,2026-11-29
 http://itajai.sdr.net.br:8083/,ok,200,,0,,2026-11-29
@@ -206,7 +206,7 @@ http://louveira.websdr.com.br/,ok,200,,0,,2026-11-29
 http://sdrlouvetel.com.br/,ok,200,,0,,2026-11-29
 http://orlandia.sdr.net.br:9001/,ok,200,,0,,2026-11-29
 http://191.37.241.167:8073/,ok,200,,0,,2026-11-29
-http://websdr.dynv6.net:8900/,caido,,sin respuesta (RemoteDisconnected),3,2026-11-29,2026-11-29
+http://websdr.dynv6.net:8900/,ok,200,,0,,2026-11-29
 https://sdr.pu5mfh.com/,ok,200,,0,,2026-11-29
 http://pocosdecaldas.websdr.com.br:8901/,ok,200,,0,,2026-11-29
 http://crapoca.websdr.com.br:8901/,ok,200,,0,,2026-11-29
@@ -334,8 +334,8 @@ http://87.104.90.69:8073/,ok,200,,0,,2026-11-29
 http://oz1bfm.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://sdrhc3.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://websdr.dmr.ee/,ok,200,,0,,2026-11-29
-http://21712.proxy.kiwisdr.com:8073/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
-http://21712.proxy.kiwisdr.com/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
+http://21712.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
+http://21712.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://vhf.es4rvn.ee:8073/,ok,200,,0,,2026-11-29
 http://marko.synoserver.com/websdr/,ok,200,,0,,2026-11-29
 https://rannu.sdr.ee/,ok,200,,0,,2026-11-29
@@ -424,8 +424,8 @@ http://23148.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://f1jeksdr1.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://shtsf.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://176.181.236.90:8073/,ok,200,,0,,2026-11-29
-http://linkz.ddns.net:8073/,ok,200,,0,,2026-11-29
-http://linkz.ddns.net:8074/,ok,200,,0,,2026-11-29
+http://linkz.ddns.net:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
+http://linkz.ddns.net:8074/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://www.f5lfe.fr:8073/,ok,200,,0,,2026-11-29
 http://82.66.244.238:8073/,ok,200,,0,,2026-11-29
 http://21924.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
@@ -433,7 +433,7 @@ http://21924.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://82.65.62.95:8073/,ok,200,,0,,2026-11-29
 http://ctsve.fr:8073/,ok,200,,0,,2026-11-29
 https://f1riq.freeboxos.fr/,ok,200,,0,,2026-11-29
-http://90.119.246.7:8073/,ok,200,,0,,2026-11-29
+http://90.119.246.7:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://sdr.autreradioautreculture.com:8073/,ok,200,,0,,2026-11-29
 http://sdr.autreradioautreculture.com:8074/,ok,200,,0,,2026-11-29
 http://websdr-coulomby.duckdns.org:30801/,ok,200,,0,,2026-11-29
@@ -441,7 +441,7 @@ http://176.128.152.202:8073/,ok,200,,0,,2026-11-29
 http://f1ubl.ddns.net:8072/,ok,200,,0,,2026-11-29
 http://f1ubl.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://freebands.websdrbordeaux.fr:9000/,ok,200,,0,,2026-11-29
-https://sdr.pulsraider.com/,caido,502,error HTTP 502,1,2026-11-29,2026-11-29
+https://sdr.pulsraider.com/,ok,200,,0,,2026-11-29
 https://sdr-1.giarel.li/,ok,200,,0,,2026-11-29
 http://86.254.7.95:8073/,ok,200,,0,,2026-11-29
 http://21051.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
@@ -480,7 +480,7 @@ http://websdr.dk0od.de:8073/,ok,200,,0,,2026-11-29
 http://fb.dd5fz.me:8073/,ok,200,,0,,2026-11-29
 http://fb.dd5fz.me:8074/,ok,200,,0,,2026-11-29
 http://kiwisdr.dynpc.net:8073/,ok,200,,0,,2026-11-29
-http://df0twn.dnsuser.de:8073/,ok,200,,0,,2026-11-29
+http://df0twn.dnsuser.de:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://21961.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://21961.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://kiwi.x26.de/,ok,200,,0,,2026-11-29
@@ -508,8 +508,8 @@ https://websdr.dl0ht.de/sdr/,ok,200,,0,,2026-11-29
 https://websdr.dl0ht.de/70cm/,ok,200,,0,,2026-11-29
 http://erserver.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://erserver.ddns.net:8074/,ok,200,,0,,2026-11-29
-http://21692.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
-http://21692.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
+http://21692.proxy.kiwisdr.com/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
+http://21692.proxy.kiwisdr.com:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://dab956kiwi.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://dab956kiwi.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://hgdyn.spdns.org:8099/,ok,200,,0,,2026-11-29
@@ -750,7 +750,7 @@ http://sv2hnh.no-ip.org:8901/,ok,200,,0,,2026-11-29
 http://sv3yy1.no-ip.org:8901/,ok,200,,0,,2026-11-29
 http://makrisv2amk.ddns.me:58901/,ok,200,,0,,2026-11-29
 http://sv9tnf.ham.gd:8073/,ok,200,,0,,2026-11-29
-http://web-888.no-ip.org:8073/,ok,200,,0,,2026-11-29
+http://web-888.no-ip.org:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://21900.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://21900.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://sv2csvedessa.proxy.rx-888.com:8073/,ok,200,,0,,2026-11-29
@@ -759,18 +759,18 @@ http://sv8fxn-naxos.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://sv2czf.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://sv6dbg.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://sv3smg.ddns.net:8073/,ok,200,,0,,2026-11-29
-http://sv1btlham.no-ip.org:8901/,ok,200,,0,,2026-11-29
+http://sv1btlham.no-ip.org:8901/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://varadero1000.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://radio-sdr.dyndns.org:8901/,ok,200,,0,,2026-11-29
 http://sz2rck.dyndns.org:8073/,ok,200,,0,,2026-11-29
 http://sv4bfb.ddns.net:8901/,ok,200,,0,,2026-11-29
 http://sv4bfb.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://sv4bfb.ddns.net/,ok,200,,0,,2026-11-29
-http://sv1btl.no-ip.org:8901/,ok,200,,0,,2026-11-29
+http://sv1btl.no-ip.org:8901/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 https://sdr.garidis.gr/,ok,200,,0,,2026-11-29
 http://sv3aqo.zapto.org/,ok,200,,0,,2026-11-29
 https://sv3dvo.ddns.net/,ok,200,,0,,2026-11-29
-http://sdr20.ddns.net:9000/,ok,200,,0,,2026-11-29
+http://sdr20.ddns.net:9000/,caido,,sin respuesta (ConnectionRefusedError),1,2026-11-29,2026-11-29
 http://sv6syq.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://sv1cmg.no-ip.org:8073/,ok,200,,0,,2026-11-29
 http://sv1cmg.no-ip.org/,ok,200,,0,,2026-11-29
@@ -872,7 +872,7 @@ http://local.ir6t.com:8073/,ok,200,,0,,2026-11-29
 http://21443.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://21443.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://128.116.167.40:8073/,ok,200,,0,,2026-11-29
-http://romasdr.ddns.net:8073/,ok,200,,0,,2026-11-29
+http://romasdr.ddns.net:8073/,caido,,sin respuesta (ConnectionResetError),1,2026-11-29,2026-11-29
 http://i1fqh.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://i1fqh.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://rrc1258-2621952.freeddns.it:8073/,ok,200,,0,,2026-11-29
@@ -910,7 +910,7 @@ http://iw3hbx.ddns.net:8073/,ok,200,,0,,2026-11-29
 https://receiverbook.iw3hbx.uk/,ok,200,,0,,2026-11-29
 http://scorda.p.sdrotg.com/,ok,200,,0,,2026-11-29
 http://scorda.p.sdrotg.com:80/,ok,200,,0,,2026-11-29
-https://sdr.iz0evk.net/,restringido,401,pide usuario y contraseña (401),0,,2026-11-29
+https://sdr.iz0evk.net/,dudoso,429,límite de peticiones (429),0,,2026-11-29
 http://sdr.palinuro.me:30073/,ok,200,,0,,2026-11-29
 http://109.115.114.179/,ok,200,,0,,2026-11-29
 https://sdr.palinuro.me/,ok,200,,0,,2026-11-29
@@ -919,7 +919,7 @@ http://ik4pkl.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://82.165.1.21:8073/,ok,200,,0,,2026-11-29
 http://49.12.212.22:32736/,ok,200,,0,,2026-11-29
 http://vst-aero.it:8073/,ok,200,,0,,2026-11-29
-http://iz6kcq.duckdns.org:8073/,caido,,sin respuesta (TimeoutError),2,2026-11-29,2026-11-29
+http://iz6kcq.duckdns.org:8073/,ok,200,,0,,2026-11-29
 http://internal.croci.it:8073/,ok,200,,0,,2026-11-29
 https://receiver.i140201mb.net/,ok,200,,0,,2026-11-29
 http://82.85.225.234:8073/,ok,200,,0,,2026-11-29
@@ -1075,7 +1075,7 @@ http://178.85.231.175:8073/,ok,200,,0,,2026-11-29
 http://websdr.pi1utr.hamnet.nl:8073/,ok,200,,0,,2026-11-29
 http://websdr.pi6ehv.ampr.org:8073/,ok,200,,0,,2026-11-29
 http://swcholland.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
-https://vosrx.nl/,caido,,sin respuesta (TimeoutError),2,2026-11-29,2026-11-29
+https://vosrx.nl/,ok,200,,0,,2026-11-29
 http://212.52.246.172:8073/,ok,200,,0,,2026-11-29
 https://sdr.pb4c.nl/,ok,200,,0,,2026-11-29
 http://sdrpa3bbl.duckdns.org:1500/,ok,200,,0,,2026-11-29
@@ -1244,7 +1244,7 @@ http://91.234.129.51:8888/,ok,200,,0,,2026-11-29
 https://sdr.sp4dj.pl/,ok,200,,0,,2026-11-29
 http://faraon.ath.cx:8073/,ok,200,,0,,2026-11-29
 https://webrx.sytes.net/,ok,200,,0,,2026-11-29
-http://87.251.229.127:8073/,restringido,403,acceso denegado (403),0,,2026-11-29
+http://87.251.229.127:8073/,ok,200,,0,,2026-11-29
 http://pendrol.zapto.org/,ok,200,,0,,2026-11-29
 http://192.162.173.26:8073/,ok,200,,0,,2026-11-29
 http://websdr.so8oo.net:8091/,ok,200,,0,,2026-11-29
@@ -1302,7 +1302,7 @@ https://yo3ivv.tunnel.ubersdr.org/,ok,200,,0,,2026-11-29
 https://sdr.blackserver.ro/,restringido,200,página de acceso cerrado: Sign in ・ Cloudflare Access,0,,2026-11-29
 https://rtlsdr.yo3bn.ro/,ok,200,,0,,2026-11-29
 http://yo2cps.go.ro:8073/,ok,200,,0,,2026-11-29
-http://kiwisdr-dorohoi.ddns.net:8073/,caido,,sin respuesta (TimeoutError),2,2026-11-29,2026-11-29
+http://kiwisdr-dorohoi.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://haciendaslanic.go.ro:8073/,ok,200,,0,,2026-11-29
 http://yo9hzn.net-communication.ro:8073/,ok,200,,0,,2026-11-29
 http://yo9hzn.go.ro:8073/,ok,200,,0,,2026-11-29
@@ -1316,7 +1316,7 @@ http://www.yo3bn.ro:8073/,ok,200,,0,,2026-11-29
 http://80.96.123.202:8073/,ok,200,,0,,2026-11-29
 http://yo2mrs.dyndns.org:8073/,ok,200,,0,,2026-11-29
 http://websdr.yo3ggx.ro:8765/,ok,200,,0,,2026-11-29
-http://sdr.42dx.ru/,caido,,sin respuesta (TimeoutError),2,2026-11-29,2026-11-29
+http://sdr.42dx.ru/,ok,200,,0,,2026-11-29
 http://188.134.1.185/,dudoso,,certificado no válido,0,,2026-11-29
 http://146.158.106.247:8073/,ok,200,,0,,2026-11-29
 http://websdr.ru/,ok,200,,0,,2026-11-29
@@ -1381,8 +1381,8 @@ http://sdrkosutnjak.321.rs:8073/,ok,200,,0,,2026-11-29
 http://yu1ado.duckdns.org:443/,ok,200,,0,,2026-11-29
 http://webrx.ddns.net/,ok,200,,0,,2026-11-29
 https://sdr.voxgalactica.com/,ok,200,,0,,2026-11-29
-http://sdr.yt3in.com/,caido,530,error HTTP 530,3,2026-11-29,2026-11-29
-https://sdr.yt3in.com/,caido,530,error HTTP 530,3,2026-11-29,2026-11-29
+http://sdr.yt3in.com/,caido,502,error HTTP 502,3,2026-11-29,2026-11-29
+https://sdr.yt3in.com/,caido,502,error HTTP 502,3,2026-11-29,2026-11-29
 https://sdr.kilohertz021.org/,ok,200,,0,,2026-11-29
 https://openwebrx.om1ack.sk/,ok,200,,0,,2026-11-29
 http://srnka.ddns.net:8077/,ok,200,,0,,2026-11-29
@@ -1393,14 +1393,14 @@ http://194.36.182.122:8073/,ok,200,,0,,2026-11-29
 http://kiwisdr.ha2na.com:8073/,ok,200,,0,,2026-11-29
 http://magyarfrn.ddns.net:8073/,ok,200,,0,,2026-11-29
 https://sdr.sputnikweb.org/,ok,200,,0,,2026-11-29
-https://sdr.sluga.eu/,caido,503,error HTTP 503,3,2026-11-29,2026-11-29
+https://sdr.sluga.eu/,ok,200,,0,,2026-11-29
 https://sdr.s55uu.si/,dudoso,403,bloqueado por un cortafuegos antibots,0,,2026-11-29
 http://21909.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://21909.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://89.212.54.101:8073/,ok,200,,0,,2026-11-29
 https://sdr.v4.si/,ok,200,,0,,2026-11-29
 http://s57bit.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
-http://93.103.150.64:8073/,ok,200,,0,,2026-11-29
+http://93.103.150.64:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://s57bit.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 https://sdr4.pmr.si/,caido,,sin respuesta (TimeoutError),3,2026-11-29,2026-11-29
 https://sdr.s59ekl.si/,ok,200,,0,,2026-11-29
@@ -1509,8 +1509,8 @@ http://sk5sm-at-sk6ww.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://sk5sm-at-sk6ww.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://websdr.sk4ko.com:8901/,ok,200,,0,,2026-11-29
 http://websdr.qrq.se/,ok,200,,0,,2026-11-29
-http://sk5sm.proxy.kiwisdr.com:8073/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
-http://sk5sm.proxy.kiwisdr.com/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
+http://sk5sm.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
+http://sk5sm.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://85.24.233.82:8073/,ok,200,,0,,2026-11-29
 http://qdyng1sz.ddns.remoterig.com:8073/,ok,200,,0,,2026-11-29
 http://kiwi-sm2gct.mooo.com:8073/,caido,,sin respuesta (TimeoutError),3,2026-11-29,2026-11-29
@@ -1611,8 +1611,8 @@ http://hb9ttu.dyndns.org:8075/,ok,200,,0,,2026-11-29
 http://choco69.synology.me:8076/,ok,200,,0,,2026-11-29
 http://grejy.is-a-geek.org:8073/,ok,200,,0,,2026-11-29
 http://178.237.95.113:8073/,ok,200,,0,,2026-11-29
-http://hb9viv.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
-http://hb9viv.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
+http://hb9viv.proxy.kiwisdr.com:8073/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
+http://hb9viv.proxy.kiwisdr.com/,caido,404,error HTTP 404,1,2026-11-29,2026-11-29
 http://22366.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://gz62.synology.me/,ok,200,,0,,2026-11-29
 http://kiwisdr-bern.try.yaler.io/,ok,200,,0,,2026-11-29
@@ -1655,7 +1655,7 @@ http://jplin53c.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://la6lutha.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://la6lukiwisdrth.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://hs0zqs.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
-http://e25wop.thddns.net:2253/,ok,200,,0,,2026-11-29
+http://e25wop.thddns.net:2253/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://22848.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://21023.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://21023.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
@@ -1663,7 +1663,7 @@ http://ta2om.mywire.org:8073/,ok,200,,0,,2026-11-29
 http://ta2om.ddnsfree.com:8073/,ok,200,,0,,2026-11-29
 https://sdr.ta3hx.ampr.org/,ok,200,,0,,2026-11-29
 http://91.201.190.4:8901/,ok,200,,0,,2026-11-29
-http://194.44.134.212:8901/,caido,,sin respuesta (ConnectionRefusedError),1,2026-11-29,2026-11-29
+http://194.44.134.212:8901/,ok,200,,0,,2026-11-29
 http://91.222.155.56:8073/,ok,200,,0,,2026-11-29
 http://gw0kig.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://gw0kax.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
@@ -1682,7 +1682,7 @@ http://radioremote.myddns.me:8085/,ok,200,,0,,2026-11-29
 http://radioremote.myddns.me:8086/,ok,200,,0,,2026-11-29
 http://g0ghk.uk:8050/,ok,200,,0,,2026-11-29
 http://82.69.107.105:8050/,ok,200,,0,,2026-11-29
-https://sdr.radarc.org/,caido,530,error HTTP 530,3,2026-11-29,2026-11-29
+https://sdr.radarc.org/,ok,200,,0,,2026-11-29
 http://185.214.221.22:8001/,ok,200,,0,,2026-11-29
 http://lawts.ddns.net:8001/,ok,200,,0,,2026-11-29
 http://qrzbooksdr.ddns.net:8001/,ok,200,,0,,2026-11-29
@@ -1711,7 +1711,7 @@ https://vhf1.owrx.uk/,ok,200,,0,,2026-11-29
 https://888.devinmitchell.com/,ok,200,,0,,2026-11-29
 https://hf1.owrx.uk/,ok,200,,0,,2026-11-29
 http://sdr.ukvpn.cloud:91/,ok,200,,0,,2026-11-29
-http://193.237.202.87:8073/,caido,,sin respuesta (gaierror),1,2026-11-29,2026-11-29
+http://193.237.202.87:8073/,ok,200,,0,,2026-11-29
 http://msars.ddns.net:8073/,ok,200,,0,,2026-11-29
 http://sdr.codedv.com:8091/,ok,200,,0,,2026-11-29
 http://capelcliffs.ddns.net:8074/,ok,200,,0,,2026-11-29
@@ -1761,7 +1761,7 @@ http://radio.nkpa.co.uk/,ok,200,,0,,2026-11-29
 https://radio.nkpa.co.uk/,ok,200,,0,,2026-11-29
 http://web888.aprsinfo.com:6888/,ok,200,,0,,2026-11-29
 http://87.115.253.97:8073/,ok,200,,0,,2026-11-29
-http://77.104.172.101:8073/,ok,200,,0,,2026-11-29
+http://77.104.172.101:8073/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 https://ambientscapewebsdr.uk/,ok,200,,0,,2026-11-29
 http://radio.satelliteboy.com:8073/,ok,200,,0,,2026-11-29
 http://radio.satelliteboy.com/,ok,200,,0,,2026-11-29
@@ -2165,7 +2165,7 @@ http://n4dkd.asuscomm.com:8901/,ok,200,,0,,2026-11-29
 http://21762.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://21762.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://50.47.86.85:8073/,ok,200,,0,,2026-11-29
-http://ag4nd.proxy.kiwisdr.com/,caido,404,error HTTP 404,3,2026-11-29,2026-11-29
+http://ag4nd.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://22025.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://22025.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://w1nt.onthewifi.com:8073/,ok,200,,0,,2026-11-29
@@ -2284,7 +2284,7 @@ http://bayarea.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://108.64.76.86:8073/,ok,200,,0,,2026-11-29
 http://bayarea.proxy.kiwisdr.com:8073/,ok,200,,0,,2026-11-29
 http://kiwi.jchang.io:8073/,ok,200,,0,,2026-11-29
-http://kj6eo.com:8901/,ok,200,,0,,2026-11-29
+http://kj6eo.com:8901/,caido,,sin respuesta (TimeoutError),1,2026-11-29,2026-11-29
 http://22772.proxy.kiwisdr.com/,ok,200,,0,,2026-11-29
 http://73.202.56.20:8073/,ok,200,,0,,2026-11-29
 http://aardvarq.ddns.net:8073/,ok,200,,0,,2026-11-29
