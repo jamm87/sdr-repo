@@ -106,11 +106,11 @@
   function pintarMas() {
     const trozo = visibles.slice(pintadas, pintadas + PAGINA);
     const html = trozo.map((r) => `<tr data-id="${r.id}">
-      <td><a href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener">${esc(r.nombre || r.enlace)}</a></td>
-      <td>${esc(r.pais)}</td>
-      <td>${esc(r.localidad)}</td>
+      <td title="${esc(r.nombre || r.enlace)}"><a href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener">${esc(r.nombre || r.enlace)}</a></td>
+      <td title="${esc(r.pais)}">${esc(r.pais)}</td>
+      <td title="${esc(r.localidad)}">${esc(r.localidad)}</td>
       <td><span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span></td>
-      <td>${esc(r.bandas.join(", "))}</td>
+      <td title="${esc(r.bandas.join(", "))}">${esc(r.bandas.join(", "))}</td>
     </tr>`).join("");
     $("tabla").insertAdjacentHTML("beforeend", html);
     pintadas += trozo.length;
