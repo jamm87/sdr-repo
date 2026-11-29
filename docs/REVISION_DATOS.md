@@ -23,7 +23,7 @@ Los números de línea de esta lista y de la siguiente son los de antes del borr
 
 ### Datos que faltan
 
-- 50 receptores sin bandas ni frecuencias (40 OpenWebRX, 6 WebSDR, 4 KiwiSDR). No se pueden rellenar sin consultar cada receptor.
+- 49 receptores sin bandas ni frecuencias (la mayoría OpenWebRX). No se pueden rellenar sin consultar cada receptor.
 - 8 receptores tenían coordenadas `0,0` en la fuente; se dejaron vacías.
 - Celdas de frecuencias de más de 10.000 caracteres en 179 (más de 46.000), 519, 1011 y 1012: listas enormes de la fuente.
 
