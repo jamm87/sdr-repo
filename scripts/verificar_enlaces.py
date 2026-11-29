@@ -40,6 +40,10 @@ TITULO_CERRADO = re.compile(
     r"\b(login|sign in) (required|page)\b|authorization required", re.I)
 RUTA_LOGIN = re.compile(r"/(log-?in|sign-?in|auth)(\.\w+)?/?$", re.I)
 DESAFIO = re.compile(r"just a moment|cf-chl|challenge-platform|checking your browser", re.I)
+# Cortafuegos que bloquean al verificador (p. ej. por IP de GitHub), no al público.
+BLOQUEO_WAF = re.compile(
+    r"attention required|sorry, you have been blocked|cf-error-details|cloudflare ray id|"
+    r"ddos-guard|sucuri website firewall|request blocked|web application firewall", re.I)
 
 
 def titulo_de(texto):
@@ -55,6 +59,8 @@ def clasificar(codigo, cabeceras, texto, url_pedida, url_final):
     if codigo in (403, 429, 503) and (
             cabeceras.get("cf-mitigated") or DESAFIO.search(titulo)):
         return "dudoso", "desafío antibots"
+    if codigo in (403, 429, 503) and BLOQUEO_WAF.search(texto):
+        return "dudoso", "bloqueado por un cortafuegos antibots"
     if codigo in (403, 451):
         return "restringido", f"acceso denegado ({codigo}){': ' + titulo if titulo else ''}"
     if codigo == 429:
