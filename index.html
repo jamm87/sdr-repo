@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Receptores SDR en línea — mapa y enlaces</title>
   <meta name="description" content="Mapa y listado de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) de todo el mundo.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
@@ -14,7 +16,13 @@
 </head>
 <body>
   <header class="barra">
-    <h1>Receptores SDR en línea</h1>
+    <h1>
+      <a class="marca" href="./">
+        <img class="logo" src="assets/logo.svg" alt="" width="24" height="24">
+        <span>Receptores <b>SDR</b></span>
+        <span class="marca-sub">en línea</span>
+      </a>
+    </h1>
     <p id="contador" aria-live="polite">Cargando…</p>
   </header>
 

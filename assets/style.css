@@ -53,6 +53,12 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--borde);
 }
 .barra h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* Marca: las tres barras son los colores de WebSDR, KiwiSDR y OpenWebRX */
+.marca { display: flex; align-items: center; gap: 8px; color: var(--texto); }
+.marca:hover { text-decoration: none; }
+.marca .logo { display: block; flex: none; width: 24px; height: 24px; }
+.marca b { font-weight: 700; letter-spacing: .04em; }
+.marca-sub { font-weight: 400; color: var(--suave); }
 .barra p {
   margin: 0;
   padding-left: 12px;
