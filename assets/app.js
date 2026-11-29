@@ -117,6 +117,18 @@
     $("mas").hidden = pintadas >= visibles.length;
   }
 
+  /* Aviso al entrar desde un teléfono: los receptores SDR se usan mal en pantallas pequeñas. */
+  const esTelefono = (navigator.userAgentData && navigator.userAgentData.mobile) ||
+    /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent) ||
+    matchMedia("(pointer: coarse) and (max-width: 600px)").matches;
+  let avisoVisto = false;
+  try { avisoVisto = localStorage.getItem("aviso-movil") === "1"; } catch (e) { /* sin almacenamiento */ }
+  if (esTelefono && !avisoVisto) $("aviso-movil").hidden = false;
+  $("aviso-movil-cerrar").addEventListener("click", () => {
+    $("aviso-movil").hidden = true;
+    try { localStorage.setItem("aviso-movil", "1"); } catch (e) { /* sin almacenamiento */ }
+  });
+
   /* Vistas en pantallas estrechas: mapa y lista (mapa encuadrado, la página desplaza
      con un dedo y el mapa se mueve con dos), solo mapa o solo lista. */
   const estrecha = matchMedia("(max-width: 900px)");
