@@ -117,12 +117,53 @@
     $("mas").hidden = pintadas >= visibles.length;
   }
 
+  /* Vistas en pantallas estrechas: mapa y lista (mapa encuadrado, la página desplaza
+     con un dedo y el mapa se mueve con dos), solo mapa o solo lista. */
+  const estrecha = matchMedia("(max-width: 900px)");
+  const tactil = matchMedia("(pointer: coarse)");
+  const aviso = document.createElement("div");
+  aviso.className = "aviso-mapa";
+  aviso.textContent = "Usa dos dedos para mover el mapa";
+  $("mapa").appendChild(aviso);
+  let vista = "mixta";
+  try { vista = localStorage.getItem("vista") || vista; } catch (e) { /* sin almacenamiento */ }
+
+  function ponerVista(v) {
+    if (!["mixta", "mapa", "lista"].includes(v)) v = "mixta";
+    vista = v;
+    try { localStorage.setItem("vista", v); } catch (e) { /* sin almacenamiento */ }
+    document.body.dataset.vista = estrecha.matches ? v : "";
+    document.querySelectorAll(".vistas button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+    // En la vista mixta con pantalla táctil, un dedo desplaza la página.
+    const mixtaTactil = estrecha.matches && v === "mixta" && tactil.matches;
+    if (mixtaTactil) mapa.dragging.disable(); else mapa.dragging.enable();
+    mapa.invalidateSize();
+  }
+  document.querySelector(".vistas").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-vista]");
+    if (b) { ponerVista(b.dataset.vista); window.scrollTo({ top: 0 }); }
+  });
+  estrecha.addEventListener("change", () => ponerVista(vista));
+  ponerVista(vista);
+
+  let ocultarAviso;
+  $("mapa").addEventListener("touchmove", (e) => {
+    if (mapa.dragging.enabled() || e.touches.length !== 1) return;
+    aviso.classList.add("visible");
+    clearTimeout(ocultarAviso);
+    ocultarAviso = setTimeout(() => aviso.classList.remove("visible"), 1200);
+  }, { passive: true });
+
   $("tabla").addEventListener("click", (e) => {
     if (e.target.closest("a")) return;
     const tr = e.target.closest("tr[data-id]");
     if (!tr) return;
     const m = marcadores.get(Number(tr.dataset.id));
-    if (m) grupo.zoomToShowLayer(m, () => m.openPopup());
+    if (!m) return;
+    if (document.body.dataset.vista === "lista") ponerVista("mapa");
+    else if (document.body.dataset.vista === "mixta") $("mapa").scrollIntoView({ block: "center", behavior: "smooth" });
+    grupo.zoomToShowLayer(m, () => m.openPopup());
   });
 
   let espera;
