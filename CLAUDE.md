@@ -1,0 +1,33 @@
+# CLAUDE.md — Repo de enlaces SDR
+
+Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) con mapa, publicado en GitHub Pages.
+
+## Estructura
+
+- `data/receptores.csv` — **fuente de verdad**. Una fila por receptor. Se edita a mano o con scripts.
+- `data/receptores.json` — generado desde el CSV con `scripts/csv_a_json.py`. No editarlo a mano.
+- `index.html`, `assets/app.js`, `assets/style.css` — sitio estático. Leaflet + Leaflet.markercluster por CDN. Sin build, sin npm.
+- `.github/workflows/pages.yml` — genera el JSON y publica en Pages en cada push a `main`.
+- `docs/REVISION_DATOS.md` — incidencias detectadas en los datos, pendientes de decisión.
+
+## Columnas del CSV (en este orden)
+
+`nombre, enlace, pais, localidad, tipo, bandas, frecuencias, locator, lat, lon, en_websdr_org, fuente`
+
+- `tipo`: `WebSDR` | `KiwiSDR` | `OpenWebRX` (respetar mayúsculas).
+- `bandas`: lista separada por comas de `VLF, LF, MF, HF, VHF, UHF, SHF`.
+- `frecuencias`: rangos `A–B MHz` separados por `; ` (guion largo `–`).
+- `lat`/`lon`: grados decimales. Vacíos si no hay ubicación (nunca `0,0`).
+- `en_websdr_org`: `Sí` / `No`.
+- `fuente`: de dónde sale la fila (`rx-tx.info (tabla + mapa)`, `websdr.org (locator)`…).
+
+## Reglas de trabajo
+
+- Las correcciones de datos son **quirúrgicas**: cambiar solo la celda afectada, nunca recortar filas o columnas para "arreglar" algo.
+- No inventar datos. Si falta un país, ubicación o banda, se deja vacío y se anota en `docs/REVISION_DATOS.md`.
+- Toda propuesta (p. ej. el país probable de un receptor) se marca como propuesta y no se aplica sin confirmación.
+- Antes de borrar duplicados, listarlos y pedir confirmación.
+- Tras tocar el CSV: `python3 scripts/csv_a_json.py` y revisar el recuento que imprime.
+- Probar en local con `python3 -m http.server 8000` y abrir http://localhost:8000 (el `fetch` del JSON no funciona abriendo el HTML como archivo).
+- Los enlaces son de terceros: en el front se escapan siempre y solo se aceptan `http(s)://`.
+- Mensajes de commit en español, breves.

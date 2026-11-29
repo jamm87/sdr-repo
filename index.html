@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receptores SDR en línea — mapa y enlaces</title>
+  <meta name="description" content="Mapa y listado de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) de todo el mundo.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Receptores SDR en línea</h1>
+    <p id="contador" aria-live="polite">Cargando…</p>
+  </header>
+
+  <section class="filtros" aria-label="Filtros">
+    <input id="f-texto" type="search" placeholder="Buscar nombre, localidad, indicativo, locator…" aria-label="Buscar">
+    <select id="f-pais" aria-label="País"><option value="">Todos los países</option></select>
+    <select id="f-tipo" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+    <select id="f-banda" aria-label="Banda"><option value="">Todas las bandas</option></select>
+    <label class="check"><input id="f-websdr" type="checkbox"> Solo websdr.org</label>
+    <button id="f-limpiar" type="button">Limpiar</button>
+  </section>
+
+  <main class="contenido">
+    <div id="mapa" role="region" aria-label="Mapa de receptores"></div>
+    <section class="lista" aria-label="Listado">
+      <table>
+        <thead>
+          <tr><th>Nombre</th><th>País</th><th>Localidad</th><th>Tipo</th><th>Bandas</th></tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+      <button id="mas" type="button" hidden>Mostrar más</button>
+    </section>
+  </main>
+
+  <footer class="pie">
+    Datos recopilados de <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a>
+    y <a href="http://websdr.org/" rel="noopener">websdr.org</a>.
+    Las ubicaciones proceden de cada fuente y pueden ser aproximadas (locator).
+    Mapa © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

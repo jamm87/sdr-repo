@@ -1,0 +1,43 @@
+# Receptores SDR en línea
+
+Mapa y listado de receptores SDR públicos —WebSDR, KiwiSDR y OpenWebRX— de todo el mundo, con filtros por país, tipo y banda.
+
+- **2.421 receptores** de 79 países.
+- Fuentes: [rx-tx.info](https://rx-tx.info/table-sdr-points) (tabla y mapa) y [websdr.org](http://websdr.org/).
+- Sitio estático (HTML + JS) publicado con GitHub Pages. Sin build ni dependencias que instalar.
+
+## Ver en local
+
+```bash
+python3 scripts/csv_a_json.py      # genera data/receptores.json
+python3 -m http.server 8000        # y abre http://localhost:8000
+```
+
+## Publicar en GitHub Pages
+
+1. Sube el repo a GitHub (rama `main`).
+2. En el repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Cada push a `main` regenera el JSON y publica. La URL aparece en la pestaña **Actions** y en **Settings → Pages**.
+
+## Editar los datos
+
+Los datos viven en `data/receptores.csv` (se abre con cualquier hoja de cálculo). Columnas:
+
+| Columna | Contenido |
+|---|---|
+| nombre | Título del receptor tal como lo publica la fuente |
+| enlace | URL del receptor |
+| pais, localidad | Ubicación declarada |
+| tipo | WebSDR, KiwiSDR u OpenWebRX |
+| bandas | VLF, LF, MF, HF, VHF, UHF, SHF (separadas por comas) |
+| frecuencias | Rangos en MHz separados por `; ` |
+| locator | Cuadrícula Maidenhead |
+| lat, lon | Coordenadas decimales (vacías si se desconocen) |
+| en_websdr_org | Sí/No |
+| fuente | Origen de la fila |
+
+Las incidencias conocidas están en [`docs/REVISION_DATOS.md`](docs/REVISION_DATOS.md).
+
+## Créditos
+
+Datos recopilados de rx-tx.info y websdr.org; cada receptor pertenece a su operador. Mapa © colaboradores de OpenStreetMap. Librerías: Leaflet y Leaflet.markercluster.

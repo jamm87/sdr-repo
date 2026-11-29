@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Convierte data/receptores.csv en data/receptores.json (lo que lee el mapa).
+
+Uso:  python3 scripts/csv_a_json.py
+Solo usa la biblioteca estándar de Python.
+"""
+import csv
+import json
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+ORIGEN = RAIZ / "data" / "receptores.csv"
+DESTINO = RAIZ / "data" / "receptores.json"
+
+COLUMNAS = [
+    "nombre", "enlace", "pais", "localidad", "tipo", "bandas",
+    "frecuencias", "locator", "lat", "lon", "en_websdr_org", "fuente",
+]
+
+
+def num(valor):
+    valor = (valor or "").strip()
+    if not valor:
+        return None
+    try:
+        return round(float(valor), 6)
+    except ValueError:
+        return None
+
+
+def main():
+    with ORIGEN.open(encoding="utf-8-sig", newline="") as f:
+        lector = csv.DictReader(f)
+        faltan = [c for c in COLUMNAS if c not in (lector.fieldnames or [])]
+        if faltan:
+            sys.exit(f"Faltan columnas en el CSV: {faltan}")
+        filas = list(lector)
+
+    salida = []
+    for i, f in enumerate(filas, start=1):
+        salida.append({
+            "id": i,
+            "nombre": f["nombre"].strip(),
+            "enlace": f["enlace"].strip(),
+            "pais": f["pais"].strip(),
+            "localidad": f["localidad"].strip(),
+            "tipo": f["tipo"].strip(),
+            "bandas": [b.strip() for b in f["bandas"].split(",") if b.strip()],
+            "frecuencias": f["frecuencias"].strip(),
+            "locator": f["locator"].strip(),
+            "lat": num(f["lat"]),
+            "lon": num(f["lon"]),
+            "websdr_org": f["en_websdr_org"].strip().lower() in ("sí", "si", "yes", "true", "1"),
+            "fuente": f["fuente"].strip(),
+        })
+
+    DESTINO.write_text(
+        json.dumps(salida, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    con_coord = sum(1 for s in salida if s["lat"] is not None)
+    print(f"{len(salida)} receptores -> {DESTINO.relative_to(RAIZ)} ({con_coord} con coordenadas)")
+
+
+if __name__ == "__main__":
+    main()
