@@ -53,7 +53,7 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--borde);
 }
 .barra h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
-/* Marca: las tres barras son los colores de WebSDR, KiwiSDR y OpenWebRX */
+/* Marca: traza de espectro y cascada, como en la pantalla de un receptor SDR */
 .marca { display: flex; align-items: center; gap: 8px; color: var(--texto); }
 .marca:hover { text-decoration: none; }
 .marca .logo { display: block; flex: none; width: 24px; height: 24px; }
