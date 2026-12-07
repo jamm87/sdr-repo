@@ -180,6 +180,14 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
   - Es un diálogo accesible: Escape o el fondo la cierran y el foco vuelve a la fila. En móvil ocupa toda la pantalla.
   - `csv_a_json.py` añade al JSON el estado del enlace y la fecha de la comprobación.
 
+### Pie de página
+- **Petición:** un pie con el GitHub del autor y la información que haga falta; actualizar las capturas del lienzo con la ficha nueva.
+- **Hecho:**
+  - Izquierda: «Hecho por @jamm87», enlace al código en GitHub, al registro de cambios y a las issues para avisar de un error.
+  - Derecha: fuentes de los datos, fecha de la última verificación de enlaces (sale de los datos), aviso de ubicaciones aproximadas y de cómo se deduce el país, y créditos del mapa.
+  - En los seis idiomas.
+  - Lienzo de Design: capturas nuevas y dos pantallas más con la ficha (escritorio y móvil).
+
 ---
 
 ## Pendiente o descartado

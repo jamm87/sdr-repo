@@ -625,6 +625,10 @@
           <label><input type="radio" name="modo-banda" value="todas" checked> ${esc(t("modo_todas"))}</label>
           <label><input type="radio" name="modo-banda" value="alguna"> ${esc(t("modo_alguna"))}</label></fieldset>`);
 
+      // Fecha de la última verificación de enlaces, para el pie.
+      const ultima = todos.reduce((m, r) => (r.comprobado > m ? r.comprobado : m), "");
+      if ($("pie-fecha")) $("pie-fecha").textContent = ultima ? fecha(ultima) : "—";
+
       const conFiltros = leerDeUrl();
       aplicar();
       // Con países en el enlace, el mapa va a ellos; sin filtros, al país del visitante.

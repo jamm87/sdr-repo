@@ -30,7 +30,11 @@
       lista_titulo: "Listado de receptores",
       th_nombre: "Nombre", th_pais: "País", th_loc: "Localidad", th_tipo: "Tipo", th_bandas: "Bandas", th_ver: "Ver en el mapa",
       mostrar_mas: "Mostrar más",
-      pie: "Datos: {rx} y {websdr} · ubicaciones aproximadas · el mapa se encuadra en tu país por la zona horaria, sin pedir tu ubicación · mapa © {osm}",
+      pie_autor: "Hecho por {gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "código en GitHub",
+      pie_cambios: "registro de cambios",
+      pie_aviso: "avisar de un error",
+      pie_datos: "Datos: {rx} y {websdr} · enlaces comprobados el {f} · ubicaciones aproximadas · tu país se deduce de la zona horaria, sin pedir tu ubicación · mapa © {osm}",
       nueva_pestana: " (se abre en otra pestaña)",
       grupo: "Grupo de {n} receptores: ampliar",
       leyenda: "Leyenda", mundo: "Mundo",
@@ -85,7 +89,11 @@
       lista_titulo: "List of receivers",
       th_nombre: "Name", th_pais: "Country", th_loc: "Location", th_tipo: "Type", th_bandas: "Bands", th_ver: "Show on map",
       mostrar_mas: "Show more",
-      pie: "Data: {rx} and {websdr} · approximate locations · the map is centred on your country using your time zone, without asking for your location · map © {osm}",
+      pie_autor: "Made by {gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "source on GitHub",
+      pie_cambios: "changelog",
+      pie_aviso: "report a problem",
+      pie_datos: "Data: {rx} and {websdr} · links checked on {f} · approximate locations · your country comes from your time zone, without asking for your location · map © {osm}",
       nueva_pestana: " (opens in a new tab)",
       grupo: "Group of {n} receivers: zoom in",
       leyenda: "Legend", mundo: "World",
@@ -140,7 +148,11 @@
       lista_titulo: "Liste des récepteurs",
       th_nombre: "Nom", th_pais: "Pays", th_loc: "Localité", th_tipo: "Type", th_bandas: "Bandes", th_ver: "Voir sur la carte",
       mostrar_mas: "Afficher plus",
-      pie: "Données : {rx} et {websdr} · positions approximatives · la carte se centre sur votre pays d’après le fuseau horaire, sans demander votre position · carte © {osm}",
+      pie_autor: "Réalisé par {gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "code sur GitHub",
+      pie_cambios: "journal des modifications",
+      pie_aviso: "signaler une erreur",
+      pie_datos: "Données : {rx} et {websdr} · liens vérifiés le {f} · positions approximatives · votre pays est déduit du fuseau horaire, sans demander votre position · carte © {osm}",
       nueva_pestana: " (s’ouvre dans un nouvel onglet)",
       grupo: "Groupe de {n} récepteurs : zoomer",
       leyenda: "Légende", mundo: "Monde",
@@ -195,7 +207,11 @@
       lista_titulo: "Elenco dei ricevitori",
       th_nombre: "Nome", th_pais: "Paese", th_loc: "Località", th_tipo: "Tipo", th_bandas: "Bande", th_ver: "Vedi sulla mappa",
       mostrar_mas: "Mostra altri",
-      pie: "Dati: {rx} e {websdr} · posizioni approssimative · la mappa si centra sul tuo paese in base al fuso orario, senza chiedere la tua posizione · mappa © {osm}",
+      pie_autor: "Realizzato da {gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "codice su GitHub",
+      pie_cambios: "registro delle modifiche",
+      pie_aviso: "segnala un errore",
+      pie_datos: "Dati: {rx} e {websdr} · link controllati il {f} · posizioni approssimative · il tuo paese si ricava dal fuso orario, senza chiedere la tua posizione · mappa © {osm}",
       nueva_pestana: " (si apre in una nuova scheda)",
       grupo: "Gruppo di {n} ricevitori: ingrandisci",
       leyenda: "Legenda", mundo: "Mondo",
@@ -250,7 +266,11 @@
       lista_titulo: "接收机列表",
       th_nombre: "名称", th_pais: "国家/地区", th_loc: "地点", th_tipo: "类型", th_bandas: "波段", th_ver: "在地图上查看",
       mostrar_mas: "显示更多",
-      pie: "数据：{rx} 和 {websdr} · 位置为近似值 · 地图根据时区定位到你的国家，不会请求你的位置 · 地图 © {osm}",
+      pie_autor: "制作：{gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "GitHub 上的源代码",
+      pie_cambios: "更新日志",
+      pie_aviso: "报告问题",
+      pie_datos: "数据：{rx} 和 {websdr} · 链接检查于 {f} · 位置为近似值 · 根据时区推断你的国家，不请求你的位置 · 地图 © {osm}",
       nueva_pestana: "（在新标签页中打开）",
       grupo: "{n} 台接收机：放大",
       leyenda: "图例", mundo: "全球",
@@ -305,7 +325,11 @@
       lista_titulo: "受信機一覧",
       th_nombre: "名前", th_pais: "国・地域", th_loc: "場所", th_tipo: "種類", th_bandas: "バンド", th_ver: "地図で見る",
       mostrar_mas: "さらに表示",
-      pie: "データ：{rx}、{websdr} · 位置はおおよそ · 地図はタイムゾーンからあなたの国を表示し、位置情報は求めません · 地図 © {osm}",
+      pie_autor: "作成：{gh} · {codigo} · {cambios} · {aviso}",
+      pie_codigo: "GitHub のソースコード",
+      pie_cambios: "変更履歴",
+      pie_aviso: "問題を報告",
+      pie_datos: "データ：{rx}、{websdr} · リンク確認日 {f} · 位置はおおよそ · 国はタイムゾーンから推定し、位置情報は求めません · 地図 © {osm}",
       nueva_pestana: "（新しいタブで開きます）",
       grupo: "{n} 台のグループ：拡大",
       leyenda: "凡例", mundo: "世界",
@@ -366,13 +390,22 @@
   document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
     el.dataset.i18nAttr.split(",").forEach((par) => { const [a, k] = par.split(":"); el.setAttribute(a, t(k)); });
   });
+  // Pie: autoría y proyecto a la izquierda; fuentes y fecha de la última verificación (la pone app.js) a la derecha.
   const pie = document.getElementById("pie");
   if (pie) {
     const a = (href, txt) => `<a href="${href}" rel="noopener">${txt}</a>`;
-    pie.innerHTML = t("pie", {
+    const REPO = "https://github.com/jamm87/sdr-repo";
+    pie.querySelector(".pie-autor").innerHTML = t("pie_autor", {
+      gh: a("https://github.com/jamm87", "@jamm87"),
+      codigo: a(REPO, t("pie_codigo")),
+      cambios: a(REPO + "/blob/main/CHANGELOG.md", t("pie_cambios")),
+      aviso: a(REPO + "/issues", t("pie_aviso")),
+    });
+    pie.querySelector(".pie-datos").innerHTML = t("pie_datos", {
       rx: a("https://rx-tx.info/table-sdr-points", "rx-tx.info"),
       websdr: a("http://websdr.org/", "websdr.org"),
       osm: a("https://www.openstreetmap.org/copyright", "OpenStreetMap"),
+      f: '<span id="pie-fecha">…</span>',
     });
   }
 
