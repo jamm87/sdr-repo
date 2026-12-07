@@ -84,7 +84,8 @@
 
   function icono(tipo) {
     const clase = ["WebSDR", "KiwiSDR", "OpenWebRX"].includes(tipo) ? tipo : "otro";
-    return L.divIcon({ className: "", html: `<span class="punto ${clase}"></span>`, iconSize: [12, 12] });
+    // El punto se ve de 14 px, pero la zona que se puede pulsar mide 28 px (WCAG 2.5.8: al menos 24).
+    return L.divIcon({ className: "marcador", html: `<span class="punto ${clase}"></span>`, iconSize: [28, 28] });
   }
 
   // "0.000–30.000 MHz; 144.0–146.0 MHz" -> cobertura total y número de rangos.

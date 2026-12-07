@@ -163,6 +163,12 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
 - **Petición:** un registro de cambios desde el principio, en el repositorio.
 - **Hecho:** este archivo.
 
+### Marcadores más fáciles de pulsar
+- **Petición:** en escritorio había que afinar mucho con el cursor para acertar en un punto del mapa.
+- **Hecho:**
+  - La zona que se puede pulsar pasa de 12 a 28 px; el punto se ve de 14 px.
+  - Al pasar el ratón o con el foco del teclado, el punto crece un poco.
+
 ---
 
 ## Pendiente o descartado

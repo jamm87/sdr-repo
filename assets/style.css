@@ -339,10 +339,14 @@ a:hover { text-decoration: underline; }
 .leyenda div { display: flex; gap: 10px; }
 .leyenda .chip { font-size: 11px; }
 
-/* Marcadores */
+/* Marcadores: punto de 14 px dentro de una zona pulsable de 28 px */
+.marcador { display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; }
+.marcador:hover .punto, .marcador:focus-visible .punto { transform: scale(1.3); }
+.marcador:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; }
 .punto {
   display: block;
-  width: 12px; height: 12px;
+  width: 14px; height: 14px;
+  transition: transform .12s;
   border-radius: 50%;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgba(31, 35, 40, .6);
@@ -351,6 +355,7 @@ a:hover { text-decoration: underline; }
 .punto.WebSDR { background: var(--websdr); }
 .punto.KiwiSDR { background: var(--kiwi); }
 .punto.OpenWebRX { background: var(--openwebrx); }
+@media (prefers-reduced-motion: reduce) { .punto { transition: none; } }
 
 .marker-cluster.marker-cluster-small,
 .marker-cluster.marker-cluster-medium,
