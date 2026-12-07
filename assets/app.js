@@ -6,13 +6,14 @@
   const BANDAS = ["VLF", "LF", "MF", "HF", "VHF", "UHF", "SHF"];
   const $ = (id) => document.getElementById(id);
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+  const { t, locale } = window.SDR_I18N;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
   // Solo enlaces http(s): el dato viene de terceros.
   const enlaceSeguro = (u) => (/^https?:\/\//i.test(u) ? u : "#");
-  const NUEVA = '<span class="sr"> (se abre en otra pestaña)</span>';
+  const NUEVA = `<span class="sr">${esc(t("nueva_pestana"))}</span>`;
   const enlace = (r, texto, extra = "") =>
     `<a href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener"${extra}>${esc(texto)}${NUEVA}</a>`;
 
@@ -27,17 +28,17 @@
     }
     if (!iso || !paises[iso]) return null;
     let nombre = paises[iso];
-    try { nombre = new Intl.DisplayNames(["es"], { type: "region" }).of(iso) || nombre; } catch (e) { /* */ }
+    try { nombre = new Intl.DisplayNames([locale], { type: "region" }).of(iso) || nombre; } catch (e) { /* */ }
     return { iso, csv: paises[iso], nombre };
   }
   const visitante = paisDelVisitante();
 
-  // Los países del CSV van en inglés; en pantalla, en español (Spain -> España).
+  // Los países del CSV van en inglés; en pantalla, en el idioma elegido (Spain -> España).
   const isoDe = {};
   Object.entries(window.SDR_PAISES || {}).forEach(([iso, n]) => { isoDe[n] = iso; });
   let regiones = null;
-  try { regiones = new Intl.DisplayNames(["es"], { type: "region" }); } catch (e) { /* navegador antiguo */ }
-  function paisES(csv) {
+  try { regiones = new Intl.DisplayNames([locale], { type: "region" }); } catch (e) { /* navegador antiguo */ }
+  function nombrePais(csv) {
     const iso = isoDe[csv];
     if (!csv || !iso || !regiones) return csv || "";
     try { const n = regiones.of(iso); return n && n !== iso ? n : csv; } catch (e) { return csv; }
@@ -55,7 +56,7 @@
   // Nombre accesible para los grupos de marcadores (Leaflet solo pinta el número).
   function nombrarGrupos() {
     $("mapa").querySelectorAll(".marker-cluster").forEach((el) => {
-      el.setAttribute("aria-label", `Grupo de ${el.textContent.trim()} receptores: ampliar`);
+      el.setAttribute("aria-label", t("grupo", { n: el.textContent.trim() }));
     });
   }
   mapa.on("moveend zoomend", () => setTimeout(nombrarGrupos, 300));
@@ -67,7 +68,7 @@
       // En pantallas estrechas empieza plegada para no tapar marcadores.
       const d = L.DomUtil.create("details", "leyenda");
       d.open = !matchMedia("(max-width: 600px)").matches;
-      d.innerHTML = "<summary>Leyenda</summary><div>" + ["WebSDR", "KiwiSDR", "OpenWebRX"]
+      d.innerHTML = `<summary>${esc(t("leyenda"))}</summary><div>` + ["WebSDR", "KiwiSDR", "OpenWebRX"]
         .map((t) => `<span class="chip ${t}">${t}</span>`).join("") + "</div>";
       L.DomEvent.disableClickPropagation(d);
       return d;
@@ -93,20 +94,21 @@
     if (!rangos.length) return "";
     const fmt = (n) => (n >= 100 ? n.toFixed(0) : n >= 1 ? n.toFixed(1) : n.toFixed(3)).replace(/\.0+$/, "");
     const min = Math.min(...rangos.map((r) => r[0])), max = Math.max(...rangos.map((r) => r[1]));
-    return `${fmt(min)}–${fmt(max)} MHz` + (rangos.length > 1 ? ` en ${rangos.length} rangos` : "");
+    const total = `${fmt(min)}–${fmt(max)} MHz`;
+    return rangos.length > 1 ? t("rangos", { r: total, n: rangos.length }) : total;
   }
 
   function popup(r) {
     return `<div class="popup">
       <h2>${enlace(r, r.nombre || r.enlace)}</h2>
       <p><span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span> ${esc(r.bandas.join(", "))}</p>
-      <p>${esc([r.localidad, r.paisES].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
+      <p>${esc([r.localidad, r.paisNom].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
       ${!r.frecuencias ? "" : r.frecuencias.split(";").length > 3
         ? `<p>${esc(resumenFrecuencias(r.frecuencias))}</p>
-           <details><summary>Ver rangos</summary><p class="frec">${esc(r.frecuencias)}</p></details>`
+           <details><summary>${esc(t("ver_rangos"))}</summary><p class="frec">${esc(r.frecuencias)}</p></details>`
         : `<p class="frec">${esc(r.frecuencias)}</p>`}
       <p>${enlace(r, r.enlace)}</p>
-      ${r.websdr_org ? "<p>También en websdr.org</p>" : ""}
+      ${r.websdr_org ? `<p>${esc(t("tambien_websdr"))}</p>` : ""}
     </div>`;
   }
 
@@ -131,7 +133,7 @@
       onAdd() {
         const d = L.DomUtil.create("div", "leaflet-bar encuadre");
         d.innerHTML = `<button type="button" data-encuadre="pais">${esc(visitante.nombre)}</button>` +
-          '<button type="button" data-encuadre="mundo">Mundo</button>';
+          `<button type="button" data-encuadre="mundo">${esc(t("mundo"))}</button>`;
         L.DomEvent.disableClickPropagation(d);
         d.addEventListener("click", (e) => {
           const b = e.target.closest("button");
@@ -147,22 +149,25 @@
 
   /* ---------- Filtros de selección múltiple ---------- */
   const multis = {};   // campo -> { valores: Set, ... }
+  let modoBanda = "todas";   // "todas": el receptor tiene todas las bandas elegidas; "alguna": al menos una
 
-  function crearMulti(nodo, opciones) {
-    const { campo, nombre, todos: textoTodos, varios, buscar } = nodo.dataset;
+  function crearMulti(nodo, opciones, extra = "") {
+    const campo = nodo.dataset.campo;
+    const nombre = t(campo + "_nombre"), textoTodos = t(campo + "_todos");
+    const buscar = campo === "pais" ? t("pais_buscar") : "";
     const id = "m-" + campo;
     nodo.innerHTML = `
       <button type="button" class="multi-boton" aria-expanded="false" aria-controls="${id}">
         <span class="sr">${esc(nombre)}: </span><span class="multi-texto">${esc(textoTodos)}</span>
       </button>
       <div class="multi-panel" id="${id}" role="group" aria-label="${esc(nombre)}" hidden>
-        ${buscar ? `<input type="search" class="multi-buscar" placeholder="${esc(buscar)}" aria-label="${esc(buscar.replace("…", ""))}">` : ""}
+        ${buscar ? `<input type="search" class="multi-buscar" placeholder="${esc(buscar)}…" aria-label="${esc(buscar)}">` : ""}
         <div class="multi-opciones">
           ${opciones.map(([v, etiqueta, n]) => `<label class="multi-op"><input type="checkbox" value="${esc(v)}" data-etiqueta="${esc(etiqueta)}">
-            <span>${esc(etiqueta)}</span><span class="multi-n" aria-label="${n} receptores">${n}</span></label>`).join("")}
+            <span>${esc(etiqueta)}</span><span class="multi-n">${n}</span></label>`).join("")}
         </div>
-        <p class="multi-vacio" hidden>Sin resultados</p>
-        <div class="multi-pie"><button type="button" class="multi-quitar">Quitar selección</button><button type="button" class="multi-listo">Listo</button></div>
+        <p class="multi-vacio" hidden>${esc(t("sin_resultados"))}</p>${extra}
+        <div class="multi-pie"><button type="button" class="multi-quitar">${esc(t("quitar"))}</button><button type="button" class="multi-listo">${esc(t("listo"))}</button></div>
       </div>`;
     const boton = nodo.querySelector(".multi-boton");
     const panel = nodo.querySelector(".multi-panel");
@@ -171,14 +176,26 @@
     const lista = nodo.querySelector(".multi-opciones");
     const etiquetas = casillas.map((c) => c.parentElement);   // orden original
     const m = { valores: new Set(), nodo, boton, panel, casillas };
+    // En bandas, con «todas» se lee «HF + VHF»; con «alguna», «HF / VHF».
+    const resumen = (marcadas) => {
+      if (marcadas.length === 1) return marcadas[0].dataset.etiqueta;
+      if (campo === "banda" && marcadas.length <= 3) return marcadas.map((c) => c.value).join(modoBanda === "todas" ? " + " : " / ");
+      return t(campo + "_varios", { n: marcadas.length });
+    };
 
     m.pintar = () => {
       const marcadas = casillas.filter((c) => c.checked);
       m.valores = new Set(marcadas.map((c) => c.value));
       nodo.querySelector(".multi-texto").textContent =
-        !marcadas.length ? textoTodos : marcadas.length === 1 ? marcadas[0].dataset.etiqueta : `${marcadas.length} ${varios}`;
+        !marcadas.length ? textoTodos : resumen(marcadas);
       boton.classList.toggle("activo", marcadas.length > 0);
     };
+    // Recuento de cada opción con los demás filtros aplicados; las que se quedan a 0, atenuadas.
+    m.cuentas = (c) => casillas.forEach((cb) => {
+      const n = c.get(cb.value) || 0;
+      cb.parentElement.querySelector(".multi-n").textContent = n;
+      cb.parentElement.classList.toggle("cero", !n);
+    });
     m.poner = (vals) => { casillas.forEach((c) => { c.checked = vals.includes(c.value); }); m.pintar(); };
     m.abrir = (abrir) => {
       if (abrir) {
@@ -196,6 +213,7 @@
 
     boton.addEventListener("click", () => m.abrir(panel.hidden));
     panel.addEventListener("change", (e) => {
+      if (e.target.name === "modo-banda") { modoBanda = e.target.value; m.pintar(); aplicar(); return; }
       if (e.target.type !== "checkbox") return;
       m.pintar();
       aplicar();
@@ -218,7 +236,7 @@
     // Teclado: Escape cierra y devuelve el foco; flechas recorren las opciones visibles.
     nodo.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); m.abrir(false); boton.focus(); return; }
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.target.type === "radio") return;
       if (panel.hidden) { if (e.target === boton && e.key === "ArrowDown") { e.preventDefault(); m.abrir(true); } return; }
       const vis = casillas.filter((c) => !c.parentElement.hidden);
       if (!vis.length) return;
@@ -247,7 +265,8 @@
   function pasa(r, f) {
     if (f.pais.size && !f.pais.has(r.pais)) return false;
     if (f.tipo.size && !f.tipo.has(r.tipo)) return false;
-    if (f.banda.size && !r.bandas.some((b) => f.banda.has(b))) return false;
+    if (f.banda.size && !(modoBanda === "todas"
+      ? [...f.banda].every((b) => r.bandas.includes(b)) : r.bandas.some((b) => f.banda.has(b)))) return false;
     if (f.websdr && !r.websdr_org) return false;
     if (f.texto && !r._busqueda.includes(f.texto)) return false;
     return true;
@@ -258,6 +277,7 @@
     const p = new URLSearchParams();
     if (f.texto) p.set("texto", $("f-texto").value.trim());
     ["pais", "tipo", "banda"].forEach((k) => f[k].forEach((v) => p.append(k, v)));
+    if (f.banda.size > 1 && modoBanda === "alguna") p.set("bandas", "alguna");
     if (f.websdr) p.set("websdr", "1");
     const q = p.toString();
     history.replaceState(null, "", q ? "?" + q : location.pathname);
@@ -267,6 +287,9 @@
     const p = new URLSearchParams(location.search);
     $("f-texto").value = p.get("texto") || "";
     ["pais", "tipo", "banda"].forEach((k) => multis[k].poner(p.getAll(k)));
+    modoBanda = p.get("bandas") === "alguna" ? "alguna" : "todas";
+    document.querySelectorAll('input[name="modo-banda"]').forEach((i) => { i.checked = i.value === modoBanda; });
+    multis.banda.pintar();
     $("f-websdr").checked = p.get("websdr") === "1";
     return [...p.keys()].length > 0;
   }
@@ -276,10 +299,20 @@
     if (!multis.pais) return;   // los datos aún no han llegado
     const f = leerFiltros();
     const activos = f.pais.size + f.tipo.size + f.banda.size + (f.websdr ? 1 : 0);
-    $("ver-filtros").textContent = activos ? `Filtros (${activos})` : "Filtros";
+    $("ver-filtros").textContent = activos ? t("filtros_n", { n: activos }) : t("filtros");
     $("ver-filtros").classList.toggle("activo", activos > 0);
     guardarEnUrl(f);
     visibles = todos.filter((r) => pasa(r, f));
+    // Recuentos de cada filtro según los demás (el propio no cuenta: si no, todo lo no marcado saldría a 0).
+    ["pais", "tipo", "banda"].forEach((campo) => {
+      const sinEste = { ...f, [campo]: new Set() };
+      const c = new Map();
+      todos.forEach((r) => {
+        if (!pasa(r, sinEste)) return;
+        (campo === "banda" ? r.bandas : [r[campo]]).forEach((v) => v && c.set(v, (c.get(v) || 0) + 1));
+      });
+      multis[campo].cuentas(c);
+    });
 
     grupo.clearLayers();
     grupo.addLayers(visibles.filter((r) => marcadores.has(r.id)).map((r) => marcadores.get(r.id)));
@@ -287,8 +320,8 @@
 
     const sinCoord = visibles.filter((r) => !marcadores.has(r.id)).length;
     $("contador").textContent =
-      `${visibles.length} de ${todos.length} receptores` +
-      (sinCoord ? ` · ${sinCoord} sin ubicación (solo en la lista)` : "");
+      t("contador", { v: visibles.length.toLocaleString(locale), t: todos.length.toLocaleString(locale) }) +
+      (sinCoord ? t("sin_ubicacion", { n: sinCoord }) : "");
 
     $("tabla").innerHTML = "";
     pintadas = 0;
@@ -298,15 +331,14 @@
   function pintarMas() {
     const trozo = visibles.slice(pintadas, pintadas + PAGINA);
     const html = trozo.map((r) => `<tr data-id="${r.id}">
-      <td title="${esc(r.nombre || r.enlace)}">${enlace(r, r.nombre || r.enlace)}<span class="sub">${esc(
-        [[r.localidad, r.paisES].filter(Boolean).join(", "), r.bandas.join(", ")].filter(Boolean).join(" · "))}</span></td>
-      <td title="${esc(r.paisES)}">${esc(r.paisES)}</td>
+      <td title="${esc(r.nombre || r.enlace)}">${enlace(r, r.nombre || r.enlace)}</td>
+      <td title="${esc(r.paisNom)}">${esc(r.paisNom)}</td>
       <td title="${esc(r.localidad)}">${esc(r.localidad)}</td>
       <td><span class="chip ${esc(r.tipo)}" title="${esc(r.tipo)}"><span class="chip-txt">${esc(r.tipo || "?")}</span></span></td>
       <td title="${esc(r.bandas.join(", "))}">${esc(r.bandas.join(", "))}</td>
       <td class="ver">${marcadores.has(r.id)
-        ? `<button type="button" class="ver-mapa" aria-label="Ver ${esc(r.nombre || r.enlace)} en el mapa" title="Ver en el mapa"></button>`
-        : '<span class="sr">Sin ubicación</span>'}</td>
+        ? `<button type="button" class="ver-mapa" aria-label="${esc(t("ver_en_mapa", { x: r.nombre || r.enlace }))}" title="${esc(t("th_ver"))}"></button>`
+        : `<span class="sr">${esc(t("sin_ubic"))}</span>`}</td>
     </tr>`).join("");
     $("tabla").insertAdjacentHTML("beforeend", html);
     pintadas += trozo.length;
@@ -363,7 +395,7 @@
   const aviso = document.createElement("div");
   aviso.className = "aviso-mapa";
   aviso.setAttribute("aria-hidden", "true");
-  aviso.textContent = "Usa dos dedos para mover el mapa";
+  aviso.textContent = t("dos_dedos");
   $("mapa").appendChild(aviso);
   let vista = "mixta";
   try { vista = localStorage.getItem("vista") || vista; } catch (e) { /* sin almacenamiento */ }
@@ -441,19 +473,19 @@
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((datos) => {
       todos = datos.map((r) => {
-        const es = paisES(r.pais);
+        const nom = nombrePais(r.pais);
         return {
           ...r,
-          paisES: es,
-          _busqueda: [r.nombre, r.enlace, r.pais, es, r.localidad, r.locator, r.tipo, r.bandas.join(" ")]
+          paisNom: nom,
+          _busqueda: [r.nombre, r.enlace, r.pais, nom, r.localidad, r.locator, r.tipo, r.bandas.join(" ")]
             .join(" ").toLowerCase(),
         };
       });
       // Primero los del país del visitante; los que no tienen país, al final.
       const propio = visitante ? visitante.csv : null;
       todos.sort((a, b) => ((b.pais === propio) - (a.pais === propio)) || (!a.pais - !b.pais) ||
-        a.paisES.localeCompare(b.paisES, "es") || a.localidad.localeCompare(b.localidad, "es") ||
-        a.nombre.localeCompare(b.nombre, "es"));
+        a.paisNom.localeCompare(b.paisNom, locale) || a.localidad.localeCompare(b.localidad, locale) ||
+        a.nombre.localeCompare(b.nombre, locale));
       todos.forEach((r) => {
         if (typeof r.lat === "number" && typeof r.lon === "number") {
           const m = L.marker([r.lat, r.lon], { icon: icono(r.tipo), title: r.nombre || r.enlace, idReceptor: r.id });
@@ -469,20 +501,23 @@
         return c;
       };
       const porPais = contar(todos.map((r) => r.pais));
-      const paises = [...porPais].map(([v, n]) => [v, paisES(v), n]).sort((a, b) => a[1].localeCompare(b[1], "es"));
+      const paises = [...porPais].map(([v, n]) => [v, nombrePais(v), n]).sort((a, b) => a[1].localeCompare(b[1], locale));
       if (propio && porPais.has(propio)) paises.unshift(...paises.splice(paises.findIndex((p) => p[0] === propio), 1));
       crearMulti(document.querySelector('.multi[data-campo="pais"]'), paises);
       crearMulti(document.querySelector('.multi[data-campo="tipo"]'),
         [...contar(todos.map((r) => r.tipo))].map(([v, n]) => [v, v, n]).sort((a, b) => a[0].localeCompare(b[0], "es")));
       const porBanda = contar(todos.flatMap((r) => r.bandas));
       crearMulti(document.querySelector('.multi[data-campo="banda"]'),
-        BANDAS.filter((b) => porBanda.has(b)).map((b) => [b, b, porBanda.get(b)]));
+        BANDAS.filter((b) => porBanda.has(b)).map((b) => [b, b, porBanda.get(b)]),
+        `<fieldset class="multi-modo"><legend>${esc(t("banda_modo"))}</legend>
+          <label><input type="radio" name="modo-banda" value="todas" checked> ${esc(t("modo_todas"))}</label>
+          <label><input type="radio" name="modo-banda" value="alguna"> ${esc(t("modo_alguna"))}</label></fieldset>`);
 
       const conFiltros = leerDeUrl();
       aplicar();
       if (!conFiltros && propio) encuadrarPais(propio);
     })
     .catch((err) => {
-      $("contador").textContent = "No se pudieron cargar los datos (" + err.message + ").";
+      $("contador").textContent = t("error_datos", { e: err.message });
     });
 })();

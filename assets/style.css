@@ -106,6 +106,20 @@ a:hover { text-decoration: underline; }
   .aviso-movil button { align-self: flex-end; }
 }
 
+/* Selector de idioma */
+.idioma {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit; font-size: 12px;
+  color: var(--texto);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--r);
+  cursor: pointer;
+}
+.idioma:hover { background: var(--hover); }
+
 /* Barra de filtros */
 .filtros {
   display: grid;
@@ -200,6 +214,11 @@ a:hover { text-decoration: underline; }
 .multi-op input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--foco); }
 .multi-op span:first-of-type { flex: 1; overflow-wrap: anywhere; }
 .multi-n { color: var(--suave); font-size: 12px; font-weight: 400; }
+.multi-op.cero:not(:has(input:checked)) { color: var(--tenue); }
+.multi-modo { flex: none; margin: 0; padding: 6px 10px 8px; border: 0; border-top: 1px solid var(--linea); }
+.multi-modo legend { float: left; width: 100%; padding: 0 0 4px; color: var(--suave); font-size: 12px; }
+.multi-modo label { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+.multi-modo input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--foco); }
 .multi-vacio { margin: 8px 12px; color: var(--suave); }
 .multi-pie { flex: none; display: flex; justify-content: space-between; padding: 6px; border-top: 1px solid var(--linea); }
 .multi-quitar {
@@ -269,7 +288,6 @@ a:hover { text-decoration: underline; }
 .lista tbody tr { cursor: pointer; }
 .lista tbody tr:hover td { background: var(--hover); }
 .lista td:first-child a { font-weight: 500; }
-.lista .sub { display: none; }
 .lista tbody tr.activa td { background: var(--sel); }
 .lista tbody tr.activa td:first-child { box-shadow: inset 3px 0 0 var(--foco); }
 .lista td:nth-child(5) { color: var(--suave); font-size: 12px; }
@@ -471,21 +489,17 @@ a:hover { text-decoration: underline; }
   .vistas { padding: 8px 12px; }
   #mapa { margin: 10px 12px; }
   .multi[data-campo="pais"] { grid-column: 1 / -1; }
-  /* Lista en dos líneas: nombre arriba; lugar y bandas debajo. País y bandas van en la segunda línea. */
-  .lista col.c-pais, .lista col.c-bandas { display: none; }
-  .lista th:nth-child(2), .lista td:nth-child(2), .lista th:nth-child(5), .lista td:nth-child(5) { display: none; }
-  .lista col.c-tipo { width: 28px; }
-  .lista th:nth-child(4) { padding: 0; }
-  .lista th:nth-child(4) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* Lista: solo nombre (hasta dos líneas) y país; el resto está en la ficha del mapa. */
+  .lista col.c-loc, .lista col.c-tipo, .lista col.c-bandas { display: none; }
+  .lista th:nth-child(3), .lista td:nth-child(3), .lista th:nth-child(4), .lista td:nth-child(4),
+  .lista th:nth-child(5), .lista td:nth-child(5) { display: none; }
+  .lista col.c-pais { width: 34%; }
   .lista td { height: auto; padding: 8px 12px; }
   .lista td:first-child { white-space: normal; }
   .lista td:first-child a {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
     overflow: hidden; overflow-wrap: anywhere;
   }
-  .lista .sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); font-size: 12px; }
-  .lista td:nth-child(4) { padding: 8px 0 8px 4px; }
-  .lista .chip-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* Pantallas táctiles: objetivos de al menos 36 px */

@@ -15,63 +15,64 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <a class="saltar" href="#listado">Saltar al listado</a>
+  <a class="saltar" href="#listado" data-i18n="saltar">Saltar al listado</a>
 
   <header class="barra">
     <h1>
       <a class="marca" href="./">
         <img class="logo" src="assets/logo.svg" alt="" width="24" height="24">
-        <span>Receptores <b>SDR</b></span>
-        <span class="marca-sub">en línea</span>
+        <span data-i18n-html="marca">Receptores <b>SDR</b></span>
+        <span class="marca-sub" data-i18n="marca_sub">en línea</span>
       </a>
     </h1>
-    <p id="contador" role="status">Cargando…</p>
+    <p id="contador" role="status" data-i18n="cargando">Cargando…</p>
+    <select id="idioma" class="idioma" data-i18n-attr="aria-label:idioma" aria-label="Idioma"></select>
   </header>
 
   <div class="aviso-movil" id="aviso-movil" role="note" hidden>
-    <p><strong>Mejor en pantalla grande.</strong> Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</p>
-    <button type="button" id="aviso-movil-cerrar">Entendido</button>
+    <p><strong data-i18n="aviso_titulo">Mejor en pantalla grande.</strong> <span data-i18n="aviso">Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</span></p>
+    <button type="button" id="aviso-movil-cerrar" data-i18n="entendido">Entendido</button>
   </div>
 
-  <section class="filtros" aria-label="Filtros">
+  <section class="filtros" aria-label="Filtros" data-i18n-attr="aria-label:filtros_aria">
     <div class="fila-busqueda">
-      <input id="f-texto" type="search" placeholder="Buscar nombre, lugar…" aria-label="Buscar por nombre, lugar o enlace">
+      <input id="f-texto" type="search" placeholder="Buscar nombre, lugar…" aria-label="Buscar por nombre, lugar o enlace" data-i18n-attr="placeholder:buscar_ph,aria-label:buscar_aria">
       <button id="ver-filtros" type="button" aria-expanded="false" aria-controls="filtros-mas">Filtros</button>
     </div>
     <div class="filtros-mas" id="filtros-mas">
-      <div class="multi" data-campo="pais" data-nombre="País" data-todos="Todos los países" data-varios="países" data-buscar="Buscar país…"></div>
-      <div class="multi" data-campo="tipo" data-nombre="Tipo" data-todos="Todos los tipos" data-varios="tipos"></div>
-      <div class="multi" data-campo="banda" data-nombre="Banda" data-todos="Todas las bandas" data-varios="bandas"></div>
-      <label class="check"><input id="f-websdr" type="checkbox"> Solo websdr.org</label>
-      <button id="f-limpiar" type="button">Limpiar filtros</button>
+      <div class="multi" data-campo="pais"></div>
+      <div class="multi" data-campo="tipo"></div>
+      <div class="multi" data-campo="banda"></div>
+      <label class="check"><input id="f-websdr" type="checkbox"> <span data-i18n="solo_websdr">Solo websdr.org</span></label>
+      <button id="f-limpiar" type="button" data-i18n="limpiar">Limpiar filtros</button>
     </div>
   </section>
 
-  <nav class="vistas" aria-label="Vista">
-    <button type="button" data-vista="mixta" aria-pressed="true">Mapa y lista</button>
-    <button type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
-    <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+  <nav class="vistas" aria-label="Vista" data-i18n-attr="aria-label:vista_aria">
+    <button type="button" data-vista="mixta" aria-pressed="true" data-i18n="vista_mixta">Mapa y lista</button>
+    <button type="button" data-vista="mapa" aria-pressed="false" data-i18n="vista_mapa">Mapa</button>
+    <button type="button" data-vista="lista" aria-pressed="false" data-i18n="vista_lista">Lista</button>
   </nav>
 
   <main class="contenido">
-    <div id="mapa" role="region" aria-label="Mapa de receptores. El listado contiene la misma información."></div>
+    <div id="mapa" role="region" aria-label="Mapa de receptores. El listado contiene la misma información." data-i18n-attr="aria-label:mapa_aria"></div>
     <section class="lista" id="listado" tabindex="-1" aria-labelledby="titulo-lista">
       <table>
-        <caption id="titulo-lista" class="sr">Listado de receptores</caption>
+        <caption id="titulo-lista" class="sr" data-i18n="lista_titulo">Listado de receptores</caption>
         <colgroup><col class="c-nombre"><col class="c-pais"><col class="c-loc"><col class="c-tipo"><col class="c-bandas"><col class="c-ver"></colgroup>
         <thead>
           <tr>
-            <th scope="col">Nombre</th><th scope="col">País</th><th scope="col">Localidad</th>
-            <th scope="col"><span>Tipo</span></th><th scope="col">Bandas</th><th scope="col"><span class="sr">Ver en el mapa</span></th>
+            <th scope="col" data-i18n="th_nombre">Nombre</th><th scope="col" data-i18n="th_pais">País</th><th scope="col" data-i18n="th_loc">Localidad</th>
+            <th scope="col" data-i18n="th_tipo">Tipo</th><th scope="col" data-i18n="th_bandas">Bandas</th><th scope="col"><span class="sr" data-i18n="th_ver">Ver en el mapa</span></th>
           </tr>
         </thead>
         <tbody id="tabla"></tbody>
       </table>
-      <button id="mas" type="button" hidden>Mostrar más</button>
+      <button id="mas" type="button" hidden data-i18n="mostrar_mas">Mostrar más</button>
     </section>
   </main>
 
-  <footer class="pie">
+  <footer class="pie" id="pie">
     Datos: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> y <a href="http://websdr.org/" rel="noopener">websdr.org</a>
     · ubicaciones aproximadas · el mapa se encuadra en tu país por la zona horaria, sin pedir tu ubicación
     · mapa © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>
@@ -80,6 +81,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="assets/zonas.js"></script>
+  <script src="assets/i18n.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

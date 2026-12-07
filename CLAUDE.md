@@ -8,6 +8,7 @@ Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) co
 - `data/receptores.json` — generado desde el CSV con `scripts/csv_a_json.py`. No editarlo a mano.
 - `index.html`, `assets/app.js`, `assets/style.css` — sitio estático. Leaflet + Leaflet.markercluster por CDN. Sin build, sin npm.
 - `assets/zonas.js` — zona horaria → país, para encuadrar el mapa en el país del visitante sin pedir ubicación. Generado con `scripts/generar_zonas.py` (necesita `pip install tzdata`). No editarlo a mano.
+- `assets/i18n.js` — textos de la interfaz en español, inglés, francés, italiano, chino y japonés. Se elige el idioma del sistema (si no está, inglés) y se cambia en la cabecera. Todo texto nuevo va con su clave en los seis idiomas.
 - `.github/workflows/pages.yml` — genera el JSON y publica en Pages en cada push a `main`.
 - `data/estado_enlaces.csv` — generado por `scripts/verificar_enlaces.py`. No editarlo a mano. `csv_a_json.py` oculta los enlaces `restringido` y los `caido` con 3 fallos seguidos (en días distintos) y al menos 14 días caídos.
 - `.github/workflows/verificar.yml` — verificación de enlaces (lunes y jueves); reescribe la issue `informe-enlaces` con `scripts/informe_enlaces.py` y `scripts/validar_datos.py`.
