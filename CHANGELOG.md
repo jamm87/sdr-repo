@@ -169,6 +169,17 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
   - La zona que se puede pulsar pasa de 12 a 28 px; el punto se ve de 14 px.
   - Al pasar el ratón o con el foco del teclado, el punto crece un poco.
 
+### Ficha del receptor
+- **Petición:** al pulsar un receptor en el listado, abrir una ficha con lo que enseña el popover del mapa, más detallada, con un mapa pequeño y los enlaces al principio.
+- **Hecho:**
+  - Pulsar una fila (o su nombre) abre la ficha; el icono de la derecha sigue llevando al mapa grande.
+  - En la ficha, primero: «Abrir el receptor», «Ver en el mapa», «Copiar enlace» y la dirección.
+  - Debajo, un mapa pequeño con su punto y los datos: tipo, bandas, ubicación, locator, coordenadas, estado del enlace con la fecha de la última comprobación, si está en websdr.org y la fuente.
+  - Todas las frecuencias en una lista, con el resumen arriba.
+  - El popover del mapa tiene «Ver ficha completa».
+  - Es un diálogo accesible: Escape o el fondo la cierran y el foco vuelve a la fila. En móvil ocupa toda la pantalla.
+  - `csv_a_json.py` añade al JSON el estado del enlace y la fecha de la comprobación.
+
 ---
 
 ## Pendiente o descartado

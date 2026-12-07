@@ -110,6 +110,7 @@
         : `<p class="frec">${esc(r.frecuencias)}</p>`}
       <p>${enlace(r, r.enlace)}</p>
       ${r.websdr_org ? `<p>${esc(t("tambien_websdr"))}</p>` : ""}
+      <p><button type="button" class="ver-ficha" data-id="${r.id}">${esc(t("ver_ficha"))}</button></p>
     </div>`;
   }
 
@@ -332,7 +333,7 @@
   function pintarMas() {
     const trozo = visibles.slice(pintadas, pintadas + PAGINA);
     const html = trozo.map((r) => `<tr data-id="${r.id}">
-      <td title="${esc(r.nombre || r.enlace)}">${enlace(r, r.nombre || r.enlace)}</td>
+      <td title="${esc(r.nombre || r.enlace)}"><button type="button" class="abrir-ficha">${esc(r.nombre || r.enlace)}</button></td>
       <td title="${esc(r.paisNom)}">${esc(r.paisNom)}</td>
       <td title="${esc(r.localidad)}">${esc(r.localidad)}</td>
       <td><span class="chip ${esc(r.tipo)}" title="${esc(r.tipo)}"><span class="chip-txt">${esc(r.tipo || "?")}</span></span></td>
@@ -365,14 +366,23 @@
     });
   }
 
+  // Pulsar una fila abre su ficha; el icono de la derecha lleva al receptor en el mapa grande.
   $("tabla").addEventListener("click", (e) => {
-    const boton = e.target.closest(".ver-mapa");
-    if (!boton && e.target.closest("a")) return;
     const tr = e.target.closest("tr[data-id]");
     if (!tr) return;
-    origenFoco = boton || null;
-    // e.detail === 0: pulsado con teclado (Intro o espacio).
-    verEnMapa(Number(tr.dataset.id), Boolean(boton) && e.detail === 0);
+    const id = Number(tr.dataset.id);
+    const boton = e.target.closest(".ver-mapa");
+    if (boton) {
+      origenFoco = boton;
+      // e.detail === 0: pulsado con teclado (Intro o espacio).
+      verEnMapa(id, e.detail === 0);
+      return;
+    }
+    abrirFicha(id, tr.querySelector(".abrir-ficha"));
+  });
+  $("mapa").addEventListener("click", (e) => {
+    const b = e.target.closest(".ver-ficha");
+    if (b) { mapa.closePopup(); abrirFicha(Number(b.dataset.id), null); }
   });
   function marcarFila(id) {
     document.querySelectorAll("#tabla tr.activa").forEach((tr) => { tr.classList.remove("activa"); tr.removeAttribute("aria-current"); });
@@ -451,6 +461,107 @@
     $("aviso-movil").hidden = true;
     try { localStorage.setItem("aviso-movil", "1"); } catch (e) { /* sin almacenamiento */ }
     $("f-texto").focus();
+  });
+
+  /* ---------- Ficha del receptor ---------- */
+  // Diálogo modal: enlaces arriba, mapa pequeño y todos los datos. Escape o el fondo la cierran.
+  const ficha = $("ficha");
+  let miniMapa = null, miniMarca = null, fichaActual = null, fichaOrigen = null;
+
+  function fecha(iso) {
+    try { return new Date(iso + "T12:00:00").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
+    catch (e) { return iso; }
+  }
+  function rangos(texto) {
+    const vistos = new Set();
+    return String(texto || "").split(";").map((x) => x.trim()).filter((x) => x && !vistos.has(x) && vistos.add(x));
+  }
+
+  function abrirFicha(id, origen) {
+    const r = todos.find((x) => x.id === id);
+    if (!r) return;
+    fichaActual = r;
+    fichaOrigen = origen || document.activeElement;
+    const conMapa = typeof r.lat === "number" && typeof r.lon === "number";
+    const lugar = [r.localidad, r.paisNom].filter(Boolean).join(", ");
+    const estado = r.estado ? t("estado_" + r.estado) : t("estado_sin");
+    const lista = rangos(r.frecuencias);
+    const fila = (k, v) => (v ? `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>` : "");
+
+    $("ficha-titulo").textContent = r.nombre || r.enlace;
+    $("ficha-cuerpo").innerHTML = `
+      <div class="ficha-enlaces">
+        <a class="boton-principal" href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener">${esc(t("abrir_receptor"))}${NUEVA}</a>
+        ${conMapa ? `<button type="button" class="boton" data-accion="mapa">${esc(t("th_ver"))}</button>` : ""}
+        <button type="button" class="boton" data-accion="copiar">${esc(t("copiar"))}</button>
+        <span class="ficha-copiado" role="status"></span>
+        <p class="ficha-url">${enlace(r, r.enlace)}</p>
+      </div>
+      <div class="ficha-reja">
+        <div class="ficha-mapa" ${conMapa ? `id="ficha-mapa" role="region" aria-label="${esc(t("mapa_de", { x: lugar || r.nombre }))}"` : ""}>
+          ${conMapa ? "" : `<p>${esc(t("sin_ubic"))}</p>`}
+        </div>
+        <dl class="ficha-datos">
+          ${fila("th_tipo", `<span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span>`)}
+          ${fila("th_bandas", esc(r.bandas.join(", ")))}
+          ${fila("f_ubicacion", esc(lugar))}
+          ${fila("f_locator", esc(r.locator))}
+          ${fila("f_coord", conMapa ? esc(`${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}`) : "")}
+          ${fila("f_estado", esc(estado) + (r.comprobado ? ` <span class="tenue">· ${esc(t("comprobado", { f: fecha(r.comprobado) }))}</span>` : ""))}
+          ${fila("f_websdr", r.websdr_org ? esc(t("si")) : "")}
+          ${fila("f_fuente", esc(r.fuente))}
+        </dl>
+      </div>
+      ${lista.length ? `<section class="ficha-frec" aria-labelledby="ficha-frec-t">
+        <h3 id="ficha-frec-t">${esc(t("f_frecuencias"))} <span class="tenue">${esc(resumenFrecuencias(r.frecuencias))}</span></h3>
+        <ul>${lista.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      </section>` : ""}`;
+
+    ficha.showModal();
+    ficha.querySelector(".ficha-cuerpo").scrollTop = 0;
+    if (conMapa) {
+      const sitio = [r.lat, r.lon];
+      if (!miniMapa) {
+        miniMapa = L.map("ficha-mapa", { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(miniMapa);
+      } else {
+        // El contenedor es nuevo en cada ficha: se vuelve a montar el mapa en él.
+        $("ficha-mapa").replaceWith(miniMapa.getContainer());
+        miniMapa.getContainer().id = "ficha-mapa";
+        miniMapa.getContainer().hidden = false;
+        miniMapa.getContainer().setAttribute("role", "region");
+        miniMapa.getContainer().setAttribute("aria-label", t("mapa_de", { x: lugar || r.nombre }));
+      }
+      if (miniMarca) miniMarca.remove();
+      miniMarca = L.marker(sitio, { icon: icono(r.tipo), keyboard: false, interactive: false }).addTo(miniMapa);
+      miniMapa.invalidateSize();
+      miniMapa.setView(sitio, 9, { animate: false });
+    }
+  }
+
+  ficha.addEventListener("click", (e) => {
+    if (e.target === ficha) { ficha.close(); return; }   // pulsar el fondo
+    const b = e.target.closest("[data-accion]");
+    if (!b || !fichaActual) return;
+    if (b.dataset.accion === "mapa") {
+      const r = fichaActual;
+      ficha.close();
+      origenFoco = null;
+      verEnMapa(r.id, false);
+    } else if (b.dataset.accion === "copiar") {
+      const aviso = ficha.querySelector(".ficha-copiado");
+      navigator.clipboard?.writeText(fichaActual.enlace).then(() => { aviso.textContent = t("copiado"); },
+        () => { aviso.textContent = ""; });
+    }
+  });
+  ficha.querySelector(".ficha-cerrar").addEventListener("click", () => ficha.close());
+  ficha.addEventListener("close", () => {
+    // El mapa pequeño se guarda fuera para reutilizarlo; el foco vuelve a donde estaba.
+    if (miniMapa) document.body.appendChild(Object.assign(miniMapa.getContainer(), { hidden: true }));
+    if (fichaOrigen && document.body.contains(fichaOrigen)) fichaOrigen.focus();
+    fichaActual = null;
   });
 
   /* ---------- Resto de controles ---------- */

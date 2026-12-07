@@ -33,10 +33,16 @@ def num(valor):
         return None
 
 
-def ocultos():
-    """Enlaces que no se publican según la última verificación."""
+def leer_estado():
+    """Última verificación de cada enlace: {enlace: fila de estado_enlaces.csv}."""
     if not ESTADO.exists():
-        return set()
+        return {}
+    with ESTADO.open(encoding="utf-8", newline="") as f:
+        return {r["enlace"]: r for r in csv.DictReader(f)}
+
+
+def ocultos(estado):
+    """Enlaces que no se publican según la última verificación."""
     limite = (datetime.date.today() - datetime.timedelta(days=MIN_DIAS)).isoformat()
 
     def caido_hace_tiempo(r):
@@ -44,12 +50,11 @@ def ocultos():
         return (int(r.get("fallos_seguidos") or 0) >= MAX_FALLOS
                 and bool(desde) and desde <= limite)
 
-    with ESTADO.open(encoding="utf-8", newline="") as f:
-        return {
-            r["enlace"] for r in csv.DictReader(f)
-            if r["estado"] == "restringido"
-            or (r["estado"] == "caido" and caido_hace_tiempo(r))
-        }
+    return {
+        e for e, r in estado.items()
+        if r["estado"] == "restringido"
+        or (r["estado"] == "caido" and caido_hace_tiempo(r))
+    }
 
 
 def main():
@@ -60,7 +65,8 @@ def main():
             sys.exit(f"Faltan columnas en el CSV: {faltan}")
         filas = list(lector)
 
-    excluir = ocultos()
+    estado = leer_estado()
+    excluir = ocultos(estado)
     salida = []
     for i, f in enumerate(filas, start=1):
         if f["enlace"].strip() in excluir:
@@ -79,6 +85,9 @@ def main():
             "lon": num(f["lon"]),
             "websdr_org": f["en_websdr_org"].strip().lower() in ("sí", "si", "yes", "true", "1"),
             "fuente": f["fuente"].strip(),
+            # Para la ficha: resultado y fecha de la última comprobación del enlace.
+            "estado": estado.get(f["enlace"].strip(), {}).get("estado", ""),
+            "comprobado": estado.get(f["enlace"].strip(), {}).get("comprobado", ""),
         })
 
     DESTINO.write_text(

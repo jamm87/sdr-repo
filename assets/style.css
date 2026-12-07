@@ -243,7 +243,7 @@ a:hover { text-decoration: underline; }
   min-height: 0;
 }
 #mapa { min-height: 320px; background: #e9ecef; border-right: 1px solid var(--borde); }
-#mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.95) brightness(1.04); }
+#mapa .leaflet-tile-pane, .ficha-mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.95) brightness(1.04); }
 
 .lista { overflow: auto; min-height: 0; background: var(--panel); }
 .lista table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -287,7 +287,15 @@ a:hover { text-decoration: underline; }
 }
 .lista tbody tr { cursor: pointer; }
 .lista tbody tr:hover td { background: var(--hover); }
-.lista td:first-child a { font-weight: 500; }
+/* El nombre abre la ficha: botón con aspecto de texto, recortado como el resto de celdas */
+.abrir-ficha {
+  display: block; width: 100%; max-width: 100%;
+  margin: 0; padding: 0;
+  font: inherit; font-weight: 500; color: inherit; text-align: left;
+  background: none; border: 0; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.abrir-ficha:hover { color: var(--foco); text-decoration: underline; }
 .lista tbody tr.activa td { background: var(--sel); }
 .lista tbody tr.activa td:first-child { box-shadow: inset 3px 0 0 var(--foco); }
 .lista td:nth-child(5) { color: var(--suave); font-size: 12px; }
@@ -383,6 +391,78 @@ a:hover { text-decoration: underline; }
 .popup p:last-of-type a, .popup details summary { display: inline-block; padding: 3px 0; }
 .popup .frec { color: var(--suave); max-height: 8em; overflow: auto; }
 .popup details summary { color: var(--foco); cursor: pointer; }
+.ver-ficha {
+  padding: 3px 0; font: inherit; font-weight: 500; color: var(--foco);
+  background: none; border: 0; cursor: pointer;
+}
+.ver-ficha:hover { text-decoration: underline; }
+
+/* Ficha del receptor (diálogo) */
+.ficha {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  color: var(--texto);
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(31, 35, 40, .25);
+}
+.ficha[open] { display: flex; flex-direction: column; }
+.ficha::backdrop { background: rgba(31, 35, 40, .45); }
+.ficha-cab {
+  flex: none; display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--linea);
+}
+.ficha-cab h2 { flex: 1; margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.ficha-cerrar {
+  flex: none; width: 32px; height: 32px; margin: -4px -6px 0 0;
+  background: none; border: 0; border-radius: var(--r); cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2359636e' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 16px;
+}
+.ficha-cerrar:hover { background-color: var(--hover); }
+.ficha-cuerpo { overflow: auto; padding: 14px 16px 16px; }
+.ficha .tenue { color: var(--tenue); font-weight: 400; }
+.ficha-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.boton-principal, .ficha .boton {
+  display: inline-flex; align-items: center;
+  height: var(--alto); padding: 0 12px;
+  font: inherit; font-weight: 500;
+  border-radius: var(--r); cursor: pointer;
+}
+.boton-principal { color: #fff; background: var(--foco); border: 1px solid var(--foco); }
+.boton-principal:hover { text-decoration: none; background: #0757b8; }
+.ficha .boton { color: var(--texto); background: var(--panel); border: 1px solid var(--borde); }
+.ficha .boton:hover { background: var(--hover); }
+.ficha-copiado { color: var(--openwebrx); font-size: 12px; }
+.ficha-url { flex-basis: 100%; margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.ficha-url a { color: var(--foco); }
+.ficha-reja { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+.ficha-mapa {
+  height: 220px; display: flex; align-items: center; justify-content: center;
+  color: var(--suave); background: var(--fondo);
+  border: 1px solid var(--borde); border-radius: var(--r); overflow: hidden;
+}
+.ficha-mapa.leaflet-container { display: block; }
+.ficha-datos { margin: 0; display: grid; gap: 0; align-content: start; }
+.ficha-datos div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.ficha-datos div:first-child { padding-top: 0; }
+.ficha-datos dt { color: var(--suave); }
+.ficha-datos dd { margin: 0; overflow-wrap: anywhere; }
+.ficha-frec { margin-top: 14px; }
+.ficha-frec h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.ficha-frec ul {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px;
+  color: var(--suave);
+}
+@media (max-width: 600px) {
+  .ficha { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .ficha-reja { grid-template-columns: 1fr; }
+  .ficha-datos div { grid-template-columns: 110px minmax(0, 1fr); }
+}
 
 /* Pie */
 .pie {
@@ -501,7 +581,8 @@ a:hover { text-decoration: underline; }
   .lista col.c-pais { width: 34%; }
   .lista td { height: auto; padding: 8px 12px; }
   .lista td:first-child { white-space: normal; }
-  .lista td:first-child a {
+  .lista td:first-child .abrir-ficha {
+    white-space: normal;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
     overflow: hidden; overflow-wrap: anywhere;
   }
