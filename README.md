@@ -5,6 +5,7 @@ Mapa y listado de receptores SDR públicos —WebSDR, KiwiSDR y OpenWebRX— de 
 - **2.421 receptores** de 79 países.
 - Fuentes: [rx-tx.info](https://rx-tx.info/table-sdr-points) (tabla y mapa) y [websdr.org](http://websdr.org/).
 - Sitio estático (HTML + JS) publicado con GitHub Pages. Sin build ni dependencias que instalar.
+- Historial de lo hecho, petición a petición: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ver en local
 
