@@ -32,6 +32,17 @@
   }
   const visitante = paisDelVisitante();
 
+  // Los países del CSV van en inglés; en pantalla, en español (Spain -> España).
+  const isoDe = {};
+  Object.entries(window.SDR_PAISES || {}).forEach(([iso, n]) => { isoDe[n] = iso; });
+  let regiones = null;
+  try { regiones = new Intl.DisplayNames(["es"], { type: "region" }); } catch (e) { /* navegador antiguo */ }
+  function paisES(csv) {
+    const iso = isoDe[csv];
+    if (!csv || !iso || !regiones) return csv || "";
+    try { const n = regiones.of(iso); return n && n !== iso ? n : csv; } catch (e) { return csv; }
+  }
+
   /* ---------- Mapa ---------- */
   const mapa = L.map("mapa", { worldCopyJump: true }).setView([30, 0], 2);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -53,9 +64,12 @@
   const Leyenda = L.Control.extend({
     options: { position: "bottomleft" },
     onAdd() {
-      const d = L.DomUtil.create("div", "leyenda");
-      d.innerHTML = ["WebSDR", "KiwiSDR", "OpenWebRX"]
-        .map((t) => `<span class="chip ${t}">${t}</span>`).join("");
+      // En pantallas estrechas empieza plegada para no tapar marcadores.
+      const d = L.DomUtil.create("details", "leyenda");
+      d.open = !matchMedia("(max-width: 600px)").matches;
+      d.innerHTML = "<summary>Leyenda</summary><div>" + ["WebSDR", "KiwiSDR", "OpenWebRX"]
+        .map((t) => `<span class="chip ${t}">${t}</span>`).join("") + "</div>";
+      L.DomEvent.disableClickPropagation(d);
       return d;
     },
   });
@@ -72,12 +86,25 @@
     return L.divIcon({ className: "", html: `<span class="punto ${clase}"></span>`, iconSize: [12, 12] });
   }
 
+  // "0.000–30.000 MHz; 144.0–146.0 MHz" -> cobertura total y número de rangos.
+  function resumenFrecuencias(texto) {
+    const rangos = [...String(texto || "").matchAll(/(-?\d+(?:\.\d+)?)\s*[–-]\s*(-?\d+(?:\.\d+)?)/g)]
+      .map((m) => [Math.max(0, parseFloat(m[1])), parseFloat(m[2])]);
+    if (!rangos.length) return "";
+    const fmt = (n) => (n >= 100 ? n.toFixed(0) : n >= 1 ? n.toFixed(1) : n.toFixed(3)).replace(/\.0+$/, "");
+    const min = Math.min(...rangos.map((r) => r[0])), max = Math.max(...rangos.map((r) => r[1]));
+    return `${fmt(min)}–${fmt(max)} MHz` + (rangos.length > 1 ? ` en ${rangos.length} rangos` : "");
+  }
+
   function popup(r) {
     return `<div class="popup">
-      <h3>${enlace(r, r.nombre || r.enlace)}</h3>
+      <h2>${enlace(r, r.nombre || r.enlace)}</h2>
       <p><span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span> ${esc(r.bandas.join(", "))}</p>
-      <p>${esc([r.localidad, r.pais].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
-      ${r.frecuencias ? `<p class="frec">${esc(r.frecuencias)}</p>` : ""}
+      <p>${esc([r.localidad, r.paisES].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
+      ${!r.frecuencias ? "" : r.frecuencias.split(";").length > 3
+        ? `<p>${esc(resumenFrecuencias(r.frecuencias))}</p>
+           <details><summary>Ver rangos</summary><p class="frec">${esc(r.frecuencias)}</p></details>`
+        : `<p class="frec">${esc(r.frecuencias)}</p>`}
       <p>${enlace(r, r.enlace)}</p>
       ${r.websdr_org ? "<p>También en websdr.org</p>" : ""}
     </div>`;
@@ -131,31 +158,40 @@
       <div class="multi-panel" id="${id}" role="group" aria-label="${esc(nombre)}" hidden>
         ${buscar ? `<input type="search" class="multi-buscar" placeholder="${esc(buscar)}" aria-label="${esc(buscar.replace("…", ""))}">` : ""}
         <div class="multi-opciones">
-          ${opciones.map(([v, n]) => `<label class="multi-op"><input type="checkbox" value="${esc(v)}">
-            <span>${esc(v)}</span><span class="multi-n" aria-label="${n} receptores">${n}</span></label>`).join("")}
+          ${opciones.map(([v, etiqueta, n]) => `<label class="multi-op"><input type="checkbox" value="${esc(v)}" data-etiqueta="${esc(etiqueta)}">
+            <span>${esc(etiqueta)}</span><span class="multi-n" aria-label="${n} receptores">${n}</span></label>`).join("")}
         </div>
         <p class="multi-vacio" hidden>Sin resultados</p>
-        <div class="multi-pie"><button type="button" class="multi-quitar">Quitar selección</button></div>
+        <div class="multi-pie"><button type="button" class="multi-quitar">Quitar selección</button><button type="button" class="multi-listo">Listo</button></div>
       </div>`;
     const boton = nodo.querySelector(".multi-boton");
     const panel = nodo.querySelector(".multi-panel");
     const casillas = [...nodo.querySelectorAll(".multi-op input")];
     const caja = nodo.querySelector(".multi-buscar");
+    const lista = nodo.querySelector(".multi-opciones");
+    const etiquetas = casillas.map((c) => c.parentElement);   // orden original
     const m = { valores: new Set(), nodo, boton, panel, casillas };
 
     m.pintar = () => {
-      const sel = casillas.filter((c) => c.checked).map((c) => c.value);
-      m.valores = new Set(sel);
+      const marcadas = casillas.filter((c) => c.checked);
+      m.valores = new Set(marcadas.map((c) => c.value));
       nodo.querySelector(".multi-texto").textContent =
-        !sel.length ? textoTodos : sel.length === 1 ? sel[0] : `${sel.length} ${varios}`;
-      boton.classList.toggle("activo", sel.length > 0);
+        !marcadas.length ? textoTodos : marcadas.length === 1 ? marcadas[0].dataset.etiqueta : `${marcadas.length} ${varios}`;
+      boton.classList.toggle("activo", marcadas.length > 0);
     };
     m.poner = (vals) => { casillas.forEach((c) => { c.checked = vals.includes(c.value); }); m.pintar(); };
     m.abrir = (abrir) => {
-      if (abrir) Object.values(multis).forEach((o) => o !== m && o.abrir(false));
+      if (abrir) {
+        Object.values(multis).forEach((o) => o !== m && o.abrir(false));
+        // Las marcadas, arriba; el resto en su orden.
+        etiquetas.filter((l) => l.firstChild.checked).concat(etiquetas.filter((l) => !l.firstChild.checked))
+          .forEach((l) => lista.appendChild(l));
+        lista.scrollTop = 0;
+      }
       panel.hidden = !abrir;
       boton.setAttribute("aria-expanded", String(abrir));
-      if (abrir) (caja || casillas.find((c) => c.checked) || casillas[0])?.focus();
+      // En pantallas táctiles no se enfoca el buscador: abriría el teclado.
+      if (abrir) ((tactil.matches ? null : caja) || casillas.find((c) => c.checked) || casillas[0])?.focus();
     };
 
     boton.addEventListener("click", () => m.abrir(panel.hidden));
@@ -167,11 +203,15 @@
       if (campo === "pais" && m.valores.size) encuadrarPais(...m.valores);
     });
     nodo.querySelector(".multi-quitar").addEventListener("click", () => { m.poner([]); aplicar(); (caja || casillas[0]).focus(); });
+    nodo.querySelector(".multi-listo").addEventListener("click", () => { m.abrir(false); boton.focus(); });
     if (caja) {
       caja.addEventListener("input", () => {
         const q = caja.value.trim().toLowerCase();
         let hay = 0;
-        casillas.forEach((c) => { const ve = !q || c.value.toLowerCase().includes(q); c.parentElement.hidden = !ve; hay += ve; });
+        casillas.forEach((c) => {
+          const ve = !q || c.value.toLowerCase().includes(q) || c.dataset.etiqueta.toLowerCase().includes(q);
+          c.parentElement.hidden = !ve; hay += ve;
+        });
         nodo.querySelector(".multi-vacio").hidden = hay > 0;
       });
     }
@@ -235,6 +275,9 @@
   function aplicar() {
     if (!multis.pais) return;   // los datos aún no han llegado
     const f = leerFiltros();
+    const activos = f.pais.size + f.tipo.size + f.banda.size + (f.websdr ? 1 : 0);
+    $("ver-filtros").textContent = activos ? `Filtros (${activos})` : "Filtros";
+    $("ver-filtros").classList.toggle("activo", activos > 0);
     guardarEnUrl(f);
     visibles = todos.filter((r) => pasa(r, f));
 
@@ -255,10 +298,11 @@
   function pintarMas() {
     const trozo = visibles.slice(pintadas, pintadas + PAGINA);
     const html = trozo.map((r) => `<tr data-id="${r.id}">
-      <td title="${esc(r.nombre || r.enlace)}">${enlace(r, r.nombre || r.enlace)}</td>
-      <td title="${esc(r.pais)}">${esc(r.pais)}</td>
+      <td title="${esc(r.nombre || r.enlace)}">${enlace(r, r.nombre || r.enlace)}<span class="sub">${esc(
+        [[r.localidad, r.paisES].filter(Boolean).join(", "), r.bandas.join(", ")].filter(Boolean).join(" · "))}</span></td>
+      <td title="${esc(r.paisES)}">${esc(r.paisES)}</td>
       <td title="${esc(r.localidad)}">${esc(r.localidad)}</td>
-      <td><span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span></td>
+      <td><span class="chip ${esc(r.tipo)}" title="${esc(r.tipo)}"><span class="chip-txt">${esc(r.tipo || "?")}</span></span></td>
       <td title="${esc(r.bandas.join(", "))}">${esc(r.bandas.join(", "))}</td>
       <td class="ver">${marcadores.has(r.id)
         ? `<button type="button" class="ver-mapa" aria-label="Ver ${esc(r.nombre || r.enlace)} en el mapa" title="Ver en el mapa"></button>`
@@ -276,9 +320,15 @@
     else if (document.body.dataset.vista === "mixta") {
       $("mapa").scrollIntoView({ block: "center", behavior: sinMovimiento.matches ? "auto" : "smooth" });
     }
-    grupo.zoomToShowLayer(m, () => {
+    const abrir = () => {
       m.openPopup();
       if (desdeTeclado) m.getPopup().getElement()?.querySelector("a")?.focus();
+    };
+    grupo.zoomToShowLayer(m, () => {
+      // Un receptor suelto no se agrupa y el mapa no se acercaría: se acerca a mano.
+      if (mapa.getZoom() >= 6) { abrir(); return; }
+      mapa.once("moveend", abrir);
+      mapa.setView(m.getLatLng(), 8, { animate: !sinMovimiento.matches });
     });
   }
 
@@ -291,7 +341,14 @@
     // e.detail === 0: pulsado con teclado (Intro o espacio).
     verEnMapa(Number(tr.dataset.id), Boolean(boton) && e.detail === 0);
   });
+  function marcarFila(id) {
+    document.querySelectorAll("#tabla tr.activa").forEach((tr) => { tr.classList.remove("activa"); tr.removeAttribute("aria-current"); });
+    const tr = id != null && document.querySelector(`#tabla tr[data-id="${id}"]`);
+    if (tr) { tr.classList.add("activa"); tr.setAttribute("aria-current", "true"); }
+  }
+  mapa.on("popupopen", (e) => marcarFila(e.popup._source?.options.idReceptor));
   mapa.on("popupclose", () => {
+    marcarFila(null);
     if (origenFoco && document.body.contains(origenFoco) &&
         (!document.activeElement || document.activeElement === document.body || $("mapa").contains(document.activeElement))) {
       origenFoco.focus();
@@ -325,8 +382,22 @@
     const b = e.target.closest("button[data-vista]");
     if (b) { ponerVista(b.dataset.vista); window.scrollTo({ top: 0 }); }
   });
-  estrecha.addEventListener("change", () => ponerVista(vista));
+  // En pantallas estrechas los filtros se pliegan tras el botón «Filtros (n)»; el buscador queda a la vista.
+  let filtrosAbiertos = false;
+  function pintarFiltros() {
+    const plegable = estrecha.matches;
+    $("filtros-mas").hidden = plegable && !filtrosAbiertos;
+    $("ver-filtros").setAttribute("aria-expanded", String(!plegable || filtrosAbiertos));
+  }
+  $("ver-filtros").addEventListener("click", () => {
+    filtrosAbiertos = !filtrosAbiertos;
+    pintarFiltros();
+    if (filtrosAbiertos) document.querySelector(".multi-boton")?.focus();
+  });
+
+  estrecha.addEventListener("change", () => { ponerVista(vista); pintarFiltros(); });
   ponerVista(vista);
+  pintarFiltros();
 
   let ocultarAviso;
   $("mapa").addEventListener("touchmove", (e) => {
@@ -369,19 +440,23 @@
   fetch("data/receptores.json")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((datos) => {
-      todos = datos.map((r) => ({
-        ...r,
-        _busqueda: [r.nombre, r.enlace, r.pais, r.localidad, r.locator, r.tipo, r.bandas.join(" ")]
-          .join(" ").toLowerCase(),
-      }));
+      todos = datos.map((r) => {
+        const es = paisES(r.pais);
+        return {
+          ...r,
+          paisES: es,
+          _busqueda: [r.nombre, r.enlace, r.pais, es, r.localidad, r.locator, r.tipo, r.bandas.join(" ")]
+            .join(" ").toLowerCase(),
+        };
+      });
       // Primero los del país del visitante; los que no tienen país, al final.
       const propio = visitante ? visitante.csv : null;
       todos.sort((a, b) => ((b.pais === propio) - (a.pais === propio)) || (!a.pais - !b.pais) ||
-        a.pais.localeCompare(b.pais, "es") || a.localidad.localeCompare(b.localidad, "es") ||
+        a.paisES.localeCompare(b.paisES, "es") || a.localidad.localeCompare(b.localidad, "es") ||
         a.nombre.localeCompare(b.nombre, "es"));
       todos.forEach((r) => {
         if (typeof r.lat === "number" && typeof r.lon === "number") {
-          const m = L.marker([r.lat, r.lon], { icon: icono(r.tipo), title: r.nombre || r.enlace, alt: r.nombre || r.enlace });
+          const m = L.marker([r.lat, r.lon], { icon: icono(r.tipo), title: r.nombre || r.enlace, idReceptor: r.id });
           m.bindPopup(() => popup(r), { maxWidth: 320 });
           m.on("add", () => m.getElement()?.setAttribute("aria-label", `${r.nombre || r.enlace} (${r.tipo || "SDR"})`));
           marcadores.set(r.id, m);
@@ -394,14 +469,14 @@
         return c;
       };
       const porPais = contar(todos.map((r) => r.pais));
-      const paises = [...porPais].sort((a, b) => a[0].localeCompare(b[0], "es"));
+      const paises = [...porPais].map(([v, n]) => [v, paisES(v), n]).sort((a, b) => a[1].localeCompare(b[1], "es"));
       if (propio && porPais.has(propio)) paises.unshift(...paises.splice(paises.findIndex((p) => p[0] === propio), 1));
       crearMulti(document.querySelector('.multi[data-campo="pais"]'), paises);
       crearMulti(document.querySelector('.multi[data-campo="tipo"]'),
-        [...contar(todos.map((r) => r.tipo))].sort((a, b) => a[0].localeCompare(b[0], "es")));
+        [...contar(todos.map((r) => r.tipo))].map(([v, n]) => [v, v, n]).sort((a, b) => a[0].localeCompare(b[0], "es")));
       const porBanda = contar(todos.flatMap((r) => r.bandas));
       crearMulti(document.querySelector('.multi[data-campo="banda"]'),
-        BANDAS.filter((b) => porBanda.has(b)).map((b) => [b, porBanda.get(b)]));
+        BANDAS.filter((b) => porBanda.has(b)).map((b) => [b, b, porBanda.get(b)]));
 
       const conFiltros = leerDeUrl();
       aplicar();

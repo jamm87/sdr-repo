@@ -29,17 +29,22 @@
   </header>
 
   <div class="aviso-movil" id="aviso-movil" role="note" hidden>
-    <p><strong>Mejor en una pantalla grande.</strong> La mayoría de receptores SDR (cascada, controles de frecuencia y modo) están pensados para ordenador y se manejan con dificultad en un móvil. Puedes buscar aquí, pero para escuchar te recomendamos un ordenador o una tableta.</p>
+    <p><strong>Mejor en pantalla grande.</strong> Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</p>
     <button type="button" id="aviso-movil-cerrar">Entendido</button>
   </div>
 
   <section class="filtros" aria-label="Filtros">
-    <input id="f-texto" type="search" placeholder="Buscar nombre, lugar…" aria-label="Buscar por nombre, lugar o enlace">
-    <div class="multi" data-campo="pais" data-nombre="País" data-todos="Todos los países" data-varios="países" data-buscar="Buscar país…"></div>
-    <div class="multi" data-campo="tipo" data-nombre="Tipo" data-todos="Todos los tipos" data-varios="tipos"></div>
-    <div class="multi" data-campo="banda" data-nombre="Banda" data-todos="Todas las bandas" data-varios="bandas"></div>
-    <label class="check"><input id="f-websdr" type="checkbox"> Solo websdr.org</label>
-    <button id="f-limpiar" type="button">Limpiar filtros</button>
+    <div class="fila-busqueda">
+      <input id="f-texto" type="search" placeholder="Buscar nombre, lugar…" aria-label="Buscar por nombre, lugar o enlace">
+      <button id="ver-filtros" type="button" aria-expanded="false" aria-controls="filtros-mas">Filtros</button>
+    </div>
+    <div class="filtros-mas" id="filtros-mas">
+      <div class="multi" data-campo="pais" data-nombre="País" data-todos="Todos los países" data-varios="países" data-buscar="Buscar país…"></div>
+      <div class="multi" data-campo="tipo" data-nombre="Tipo" data-todos="Todos los tipos" data-varios="tipos"></div>
+      <div class="multi" data-campo="banda" data-nombre="Banda" data-todos="Todas las bandas" data-varios="bandas"></div>
+      <label class="check"><input id="f-websdr" type="checkbox"> Solo websdr.org</label>
+      <button id="f-limpiar" type="button">Limpiar filtros</button>
+    </div>
   </section>
 
   <nav class="vistas" aria-label="Vista">
@@ -57,7 +62,7 @@
         <thead>
           <tr>
             <th scope="col">Nombre</th><th scope="col">País</th><th scope="col">Localidad</th>
-            <th scope="col">Tipo</th><th scope="col">Bandas</th><th scope="col"><span class="sr">Ver en el mapa</span></th>
+            <th scope="col"><span>Tipo</span></th><th scope="col">Bandas</th><th scope="col"><span class="sr">Ver en el mapa</span></th>
           </tr>
         </thead>
         <tbody id="tabla"></tbody>
@@ -67,11 +72,9 @@
   </main>
 
   <footer class="pie">
-    Datos recopilados de <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a>
-    y <a href="http://websdr.org/" rel="noopener">websdr.org</a>.
-    Las ubicaciones proceden de cada fuente y pueden ser aproximadas (locator).
-    El mapa se encuadra en tu país según la zona horaria del navegador; no se pide tu ubicación.
-    Mapa © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.
+    Datos: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> y <a href="http://websdr.org/" rel="noopener">websdr.org</a>
+    · ubicaciones aproximadas · el mapa se encuadra en tu país por la zona horaria, sin pedir tu ubicación
+    · mapa © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

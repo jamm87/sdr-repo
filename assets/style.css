@@ -116,7 +116,7 @@ a:hover { text-decoration: underline; }
   background: var(--panel);
   border-bottom: 1px solid var(--borde);
 }
-.filtros > input[type="search"], .filtros > button, .multi-boton {
+.filtros #f-texto, .filtros #f-limpiar, #ver-filtros, .multi-boton {
   width: 100%;
   min-width: 0;
   height: var(--alto);
@@ -128,7 +128,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--borde);
   border-radius: var(--r);
 }
-.filtros > input[type="search"] {
+.filtros #f-texto {
   padding-left: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236e7781' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -136,9 +136,11 @@ a:hover { text-decoration: underline; }
   background-size: 14px;
 }
 .filtros input::placeholder { color: var(--tenue); opacity: 1; }
-.filtros > button:hover, .multi-boton:hover { background-color: var(--hover); }
-.filtros > input:focus { border-color: var(--foco); }
-.filtros > button { width: auto; padding: 0 12px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.filtros #f-limpiar:hover, #ver-filtros:hover, .multi-boton:hover { background-color: var(--hover); }
+.filtros #f-texto:focus { border-color: var(--foco); }
+.fila-busqueda, .filtros-mas { display: contents; }
+#ver-filtros { display: none; }
+.filtros #f-limpiar, #ver-filtros { width: auto; padding: 0 12px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .check {
   display: flex; align-items: center; gap: 6px;
   height: var(--alto); padding: 0 4px;
@@ -173,6 +175,8 @@ a:hover { text-decoration: underline; }
   border-radius: var(--r);
   box-shadow: 0 6px 16px rgba(31, 35, 40, .14);
 }
+/* El último selector abre su panel hacia la izquierda para no salirse de la pantalla */
+.multi[data-campo="banda"] .multi-panel { left: auto; right: 0; }
 .multi-buscar {
   flex: none;
   height: var(--alto);
@@ -197,7 +201,7 @@ a:hover { text-decoration: underline; }
 .multi-op span:first-of-type { flex: 1; overflow-wrap: anywhere; }
 .multi-n { color: var(--suave); font-size: 12px; font-weight: 400; }
 .multi-vacio { margin: 8px 12px; color: var(--suave); }
-.multi-pie { flex: none; padding: 6px; border-top: 1px solid var(--linea); }
+.multi-pie { flex: none; display: flex; justify-content: space-between; padding: 6px; border-top: 1px solid var(--linea); }
 .multi-quitar {
   height: 28px; padding: 0 8px;
   font: inherit; font-size: 12px; font-weight: 500;
@@ -206,6 +210,12 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .multi-quitar:hover { background: var(--hover); }
+.multi-listo {
+  height: 28px; padding: 0 12px;
+  font: inherit; font-size: 12px; font-weight: 500;
+  color: #fff; background: var(--texto);
+  border: 0; border-radius: 4px; cursor: pointer;
+}
 
 /* Mapa + tabla */
 .contenido {
@@ -259,6 +269,9 @@ a:hover { text-decoration: underline; }
 .lista tbody tr { cursor: pointer; }
 .lista tbody tr:hover td { background: var(--hover); }
 .lista td:first-child a { font-weight: 500; }
+.lista .sub { display: none; }
+.lista tbody tr.activa td { background: var(--sel); }
+.lista tbody tr.activa td:first-child { box-shadow: inset 3px 0 0 var(--foco); }
 .lista td:nth-child(5) { color: var(--suave); font-size: 12px; }
 #mas {
   display: block;
@@ -298,12 +311,14 @@ a:hover { text-decoration: underline; }
 .encuadre button:last-child { border-radius: 0 var(--r) var(--r) 0; }
 .encuadre button:hover { background: var(--hover); }
 .leyenda {
-  display: flex; gap: 10px;
   padding: 4px 8px;
   background: rgba(255, 255, 255, .92);
   border: 1px solid var(--borde);
   border-radius: var(--r);
 }
+.leyenda summary { font-size: 11px; font-weight: 600; color: var(--suave); cursor: pointer; }
+.leyenda[open] summary { margin-bottom: 2px; }
+.leyenda div { display: flex; gap: 10px; }
 .leyenda .chip { font-size: 11px; }
 
 /* Marcadores */
@@ -339,10 +354,12 @@ a:hover { text-decoration: underline; }
 }
 .leaflet-popup-content { margin: 10px 12px; font: 400 12px/17px Inter, system-ui, sans-serif; }
 .popup { overflow-wrap: anywhere; }
-.popup h3 { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.popup h2 { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
 .popup p { margin: 3px 0; }
 .popup a { color: var(--foco); }
-.popup .frec { color: var(--suave); max-height: 6em; overflow: auto; }
+.popup p:last-of-type a, .popup details summary { display: inline-block; padding: 3px 0; }
+.popup .frec { color: var(--suave); max-height: 8em; overflow: auto; }
+.popup details summary { color: var(--foco); cursor: pointer; }
 
 /* Pie */
 .pie {
@@ -358,8 +375,8 @@ a:hover { text-decoration: underline; }
 /* Intermedio: buscador entero y debajo tres columnas iguales */
 @media (max-width: 1100px) {
   .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .filtros > input[type="search"] { grid-column: 1 / -1; }
-  .filtros > button { justify-self: end; }
+  .filtros #f-texto { grid-column: 1 / -1; }
+  .filtros #f-limpiar { justify-self: end; }
   .check { grid-column: 1 / 3; }
 }
 
@@ -404,6 +421,19 @@ a:hover { text-decoration: underline; }
   .vistas button:last-child { border-radius: 0 var(--r) var(--r) 0; }
   .vistas button[aria-pressed="true"] { color: #fff; background: var(--texto); border-color: var(--texto); }
 
+  .filtros { display: flex; flex-direction: column; align-items: stretch; }
+  .fila-busqueda { display: flex; gap: 8px; }
+  .fila-busqueda #f-texto { flex: 1; }
+  #ver-filtros { display: flex; align-items: center; gap: 6px; }
+  #ver-filtros::after {
+    content: ""; width: 6px; height: 6px; margin: 0 2px 3px 2px;
+    border: solid var(--suave); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  #ver-filtros[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -3px; }
+  #ver-filtros.activo { background: var(--sel); border-color: #9cc0ee; }
+  .filtros-mas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .filtros-mas .check { grid-column: 1 / 3; }
+
   .contenido { display: block; }
   .lista { overflow: visible; max-height: none; }
   .lista th { top: var(--alto-vistas); }
@@ -435,14 +465,27 @@ a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   .barra { height: auto; flex-wrap: wrap; gap: 2px 12px; padding: 8px 12px; }
   .barra p { padding-left: 0; border-left: 0; white-space: normal; }
-  .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 12px; }
+  .filtros { padding: 8px 12px; }
+  .filtros-mas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros-mas .check { grid-column: 1; }
   .vistas { padding: 8px 12px; }
   #mapa { margin: 10px 12px; }
   .multi[data-campo="pais"] { grid-column: 1 / -1; }
-  .check { grid-column: 1; }
-  .lista col.c-bandas { display: none; }
-  .lista th:nth-child(5), .lista td:nth-child(5) { display: none; }
-  .lista col.c-pais { width: 30%; }
+  /* Lista en dos líneas: nombre arriba; lugar y bandas debajo. País y bandas van en la segunda línea. */
+  .lista col.c-pais, .lista col.c-bandas { display: none; }
+  .lista th:nth-child(2), .lista td:nth-child(2), .lista th:nth-child(5), .lista td:nth-child(5) { display: none; }
+  .lista col.c-tipo { width: 28px; }
+  .lista th:nth-child(4) { padding: 0; }
+  .lista th:nth-child(4) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lista td { height: auto; padding: 8px 12px; }
+  .lista td:first-child { white-space: normal; }
+  .lista td:first-child a {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+  .lista .sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); font-size: 12px; }
+  .lista td:nth-child(4) { padding: 8px 0 8px 4px; }
+  .lista .chip-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* Pantallas táctiles: objetivos de al menos 36 px */
@@ -450,6 +493,7 @@ a:hover { text-decoration: underline; }
   :root { --alto: 36px; }
   .multi-op { min-height: 40px; }
   .ver-mapa { width: 36px; height: 36px; }
+  .multi-quitar, .multi-listo { height: 36px; }
   .lista col.c-ver { width: 48px; }
   .encuadre button { height: 36px; }
 }
