@@ -156,6 +156,9 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
   - **Lienzo:** nueve capturas nuevas, notas en verde con lo resuelto y los ocho hilos de comentarios cerrados.
 - Commit: `7a00790` Ajustes: opciones de bandas sin cortes, idioma junto al logo en móvil y encuadre de los países del enlace.
 
+### Verificación automática
+- Ejecución programada de `verificar.yml`: `c010953`.
+
 ### Registro de cambios
 - **Petición:** un registro de cambios desde el principio, en el repositorio.
 - **Hecho:** este archivo.
