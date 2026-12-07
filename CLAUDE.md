@@ -7,6 +7,7 @@ Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) co
 - `data/receptores.csv` — **fuente de verdad**. Una fila por receptor. Se edita a mano o con scripts.
 - `data/receptores.json` — generado desde el CSV con `scripts/csv_a_json.py`. No editarlo a mano.
 - `index.html`, `assets/app.js`, `assets/style.css` — sitio estático. Leaflet + Leaflet.markercluster por CDN. Sin build, sin npm.
+- `assets/zonas.js` — zona horaria → país, para encuadrar el mapa en el país del visitante sin pedir ubicación. Generado con `scripts/generar_zonas.py` (necesita `pip install tzdata`). No editarlo a mano.
 - `.github/workflows/pages.yml` — genera el JSON y publica en Pages en cada push a `main`.
 - `data/estado_enlaces.csv` — generado por `scripts/verificar_enlaces.py`. No editarlo a mano. `csv_a_json.py` oculta los enlaces `restringido` y los `caido` con 3 fallos seguidos (en días distintos) y al menos 14 días caídos.
 - `.github/workflows/verificar.yml` — verificación de enlaces (lunes y jueves); reescribe la issue `informe-enlaces` con `scripts/informe_enlaces.py` y `scripts/validar_datos.py`.
@@ -33,4 +34,5 @@ Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) co
 - Tras tocar el CSV: `python3 scripts/validar_datos.py` (0 errores) y `python3 scripts/csv_a_json.py`, y revisar el recuento que imprime.
 - Probar en local con `python3 -m http.server 8000` y abrir http://localhost:8000 (el `fetch` del JSON no funciona abriendo el HTML como archivo).
 - Los enlaces son de terceros: en el front se escapan siempre y solo se aceptan `http(s)://`.
+- Accesibilidad (WCAG 2.2 AA): todo usable con teclado, nombres accesibles en controles y marcadores, contraste ≥ 4.5:1, objetivos táctiles ≥ 36 px y respeto a `prefers-reduced-motion`.
 - Mensajes de commit en español, breves.
