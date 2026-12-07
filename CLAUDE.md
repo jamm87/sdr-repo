@@ -13,6 +13,7 @@ Directorio estático de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) co
 - `data/estado_enlaces.csv` — generado por `scripts/verificar_enlaces.py`. No editarlo a mano. `csv_a_json.py` oculta los enlaces `restringido` y los `caido` con 3 fallos seguidos (en días distintos) y al menos 14 días caídos.
 - `.github/workflows/verificar.yml` — verificación de enlaces (lunes y jueves); reescribe la issue `informe-enlaces` con `scripts/informe_enlaces.py` y `scripts/validar_datos.py`.
 - `.github/workflows/validar.yml` — `scripts/validar_datos.py` en cada cambio del CSV o de los scripts; falla si hay errores de formato.
+- `CHANGELOG.md` — registro de cambios desde el principio. Cada cambio añade su entrada (petición, qué se hizo y commit).
 - `docs/REVISION_DATOS.md` — incidencias detectadas en los datos, pendientes de decisión.
 
 ## Columnas del CSV (en este orden)
