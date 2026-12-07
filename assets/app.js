@@ -515,7 +515,9 @@
 
       const conFiltros = leerDeUrl();
       aplicar();
-      if (!conFiltros && propio) encuadrarPais(propio);
+      // Con países en el enlace, el mapa va a ellos; sin filtros, al país del visitante.
+      if (multis.pais.valores.size) encuadrarPais(...multis.pais.valores);
+      else if (!conFiltros && propio) encuadrarPais(propio);
     })
     .catch((err) => {
       $("contador").textContent = t("error_datos", { e: err.message });

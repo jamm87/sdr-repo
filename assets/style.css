@@ -217,7 +217,7 @@ a:hover { text-decoration: underline; }
 .multi-op.cero:not(:has(input:checked)) { color: var(--tenue); }
 .multi-modo { flex: none; margin: 0; padding: 6px 10px 8px; border: 0; border-top: 1px solid var(--linea); }
 .multi-modo legend { float: left; width: 100%; padding: 0 0 4px; color: var(--suave); font-size: 12px; }
-.multi-modo label { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+.multi-modo label { clear: both; display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
 .multi-modo input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--foco); }
 .multi-vacio { margin: 8px 12px; color: var(--suave); }
 .multi-pie { flex: none; display: flex; justify-content: space-between; padding: 6px; border-top: 1px solid var(--linea); }
@@ -482,7 +482,7 @@ a:hover { text-decoration: underline; }
 }
 @media (max-width: 600px) {
   .barra { height: auto; flex-wrap: wrap; gap: 2px 12px; padding: 8px 12px; }
-  .barra p { padding-left: 0; border-left: 0; white-space: normal; }
+  .barra p { order: 3; flex-basis: 100%; padding-left: 0; border-left: 0; white-space: normal; }
   .filtros { padding: 8px 12px; }
   .filtros-mas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filtros-mas .check { grid-column: 1; }
