@@ -1,4 +1,4 @@
-name: Validar datos
+name: Validate data
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Revisar data/receptores.csv
+      - name: Check data/receptores.csv
         run: |
           set +e
           python3 scripts/validar_datos.py --markdown > "$RUNNER_TEMP/informe.md"

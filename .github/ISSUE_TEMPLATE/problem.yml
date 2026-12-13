@@ -1,0 +1,13 @@
+name: Report a problem or suggest an idea
+description: Something in the site does not work, or could work better
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, or what would you like?
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Browser and device
+      placeholder: Firefox on Windows

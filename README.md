@@ -1,65 +1,158 @@
-# Receptores SDR en línea
+<div align="center">
 
-Mapa y listado de receptores SDR públicos —WebSDR, KiwiSDR y OpenWebRX— de todo el mundo, con filtros por país, tipo y banda.
+<img src="assets/logo.svg" width="88" alt="">
 
-- **2.389 receptores** de 81 países (diciembre de 2026). La web oculta los que no responden: hoy muestra 2.381.
-- Fuentes: [rx-tx.info](https://rx-tx.info/table-sdr-points) (tabla y mapa) y [websdr.org](http://websdr.org/).
-- Sitio estático (HTML + JS) publicado con GitHub Pages. Sin build ni dependencias que instalar.
-- Historial de lo hecho, petición a petición: [`CHANGELOG.md`](CHANGELOG.md).
+# Online SDR Receivers
 
-## Ver en local
+**A world map and directory of public software-defined radio receivers you can tune from your browser.**
 
-```bash
-python3 scripts/csv_a_json.py      # genera data/receptores.json
-python3 -m http.server 8000        # y abre http://localhost:8000
+[![Live site](https://img.shields.io/badge/live-jamm87.github.io%2Fsdr--repo-2b57d6)](https://jamm87.github.io/sdr-repo/)
+[![Publish](https://github.com/jamm87/sdr-repo/actions/workflows/pages.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/pages.yml)
+[![Check links](https://github.com/jamm87/sdr-repo/actions/workflows/verificar.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/verificar.yml)
+[![Validate data](https://github.com/jamm87/sdr-repo/actions/workflows/validar.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/validar.yml)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-e8735a)](LICENSE.md)
+
+[**Open the map →**](https://jamm87.github.io/sdr-repo/)
+
+<img src="docs/images/home.png" alt="Map of SDR receivers next to the filterable list, in dark mode" width="860">
+
+</div>
+
+## What it is
+
+An SDR receiver is a radio connected to the internet that anyone can tune remotely. This project gathers more than 2,300 public [WebSDR](http://websdr.org/), [KiwiSDR](http://kiwisdr.com/) and [OpenWebRX](https://www.openwebrx.de/) receivers in some 80 countries, checks them twice a week and puts them on one map. Nothing to install and no account needed.
+
+## Features
+
+- **Map and list together**, with clustered markers and a details sheet for each receiver.
+- **Filters** by country, type and band, with live counts. Bands can match all or any of your selection.
+- **Shareable searches**: filters live in the URL, for example [`?pais=Spain&banda=HF`](https://jamm87.github.io/sdr-repo/?pais=Spain&banda=HF).
+- **Starts in your country**, worked out from the browser time zone. It never asks for your location.
+- **Links checked automatically**: closed receivers, and those that stay offline, are hidden until they come back.
+- **Six languages**: English, Spanish, French, Italian, Chinese and Japanese.
+- **Accessible**: full keyboard use, named controls and WCAG 2.2 AA as the target.
+- **Light**: a static site with no build step, no cookies and no analytics.
+
+<div align="center">
+<img src="docs/images/details.png" alt="Receiver details: links, small map, status and frequencies" width="620">
+<img src="docs/images/mobile.png" alt="Map and list on a phone" width="190">
+</div>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[rx-tx.info] --> C
+    B[websdr.org] --> C
+    C[("receptores.csv<br/>source of truth")] --> V{Validate data}
+    C --> K[Check links<br/>Mon and Thu]
+    K --> S[("estado_enlaces.csv<br/>link status")]
+    K --> I[Status report<br/>GitHub issue]
+    C --> J[csv_a_json.py]
+    S --> J
+    J --> D[("receptores.json")]
+    D --> P[GitHub Pages]
+    P --> U((Visitor))
 ```
 
-## Verificación de enlaces
+Everything starts from one CSV file. On every push to `main`, GitHub Actions joins it with the latest link status, generates the JSON and publishes the site.
 
-El workflow `verificar.yml` comprueba todos los enlaces los lunes y jueves (y a mano desde **Actions → Verificar enlaces → Run workflow**), guarda el resultado en `data/estado_enlaces.csv` y vuelve a publicar la web.
+### When a receiver is hidden
 
-| Estado | Significado | ¿Se oculta en la web? |
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ok
+    ok --> caido: no answer or error
+    caido --> ok: answers again
+    caido --> Hidden: 3 failed days<br/>and 14 days offline
+    ok --> Hidden: login or access denied
+    Hidden --> ok: answers again
+    ok --> dudoso: anti-bot, certificate<br/>or rate limit
+    dudoso --> ok: answers normally
+```
+
+| Status | Meaning | Hidden on the site? |
 |---|---|---|
-| ok | Responde con normalidad | No |
-| restringido | 401, 403, login o acceso restringido (también por país) | Sí, desde la primera detección |
-| caido | No responde o devuelve error | Sí, tras 3 comprobaciones fallidas en días distintos y al menos 14 días caído |
-| dudoso | Desafío antibots, certificado no válido, límite de peticiones | No |
+| `ok` | Answers normally | No |
+| `restringido` (restricted) | 401, 403, login page or regional block | Yes, at once |
+| `caido` (down) | No answer, or an error | After 3 failed checks on different days and at least 14 days down |
+| `dudoso` (doubtful) | Anti-bot challenge, invalid certificate or rate limit | No |
 
-No se borra nada de `receptores.csv`: un enlace oculto reaparece cuando vuelve a responder. Las restricciones por país dependen del lugar desde el que se comprueba (los servidores de GitHub, normalmente en EE. UU.).
+Nothing is deleted from the CSV: a hidden receiver returns when it answers again. Checks run from GitHub's servers, so a regional block there may not affect you. Each run rewrites the [link status report](https://github.com/jamm87/sdr-repo/issues?q=is%3Aissue+label%3Ainforme-enlaces).
 
-En local: `python3 scripts/verificar_enlaces.py`
+## Run it locally
 
-Tras cada pasada, la acción reescribe la issue **Estado de los enlaces** (etiqueta `informe-enlaces`): cambios desde la pasada anterior, enlaces ocultos, dudosos y caídos, y las incidencias de los datos. El mismo informe queda en el resumen de cada ejecución.
+You need Python 3 and nothing else.
 
-## Validación de datos
+```bash
+git clone https://github.com/jamm87/sdr-repo.git
+cd sdr-repo
+python3 scripts/csv_a_json.py      # builds data/receptores.json
+python3 -m http.server 8000        # then open http://localhost:8000
+```
 
-`python3 scripts/validar_datos.py` revisa `data/receptores.csv` y lista incidencias por número de línea. Los **errores** (columnas, tipo o bandas desconocidos, enlaces que no son http/https, coordenadas imposibles o `0,0`) hacen fallar la acción `validar.yml`, que corre en cada cambio del CSV o de los scripts. Los **avisos** (duplicados del mismo servidor, país vacío, locator `JJ00`, texto con codificación rota, celdas enormes) solo se informan: hay que decidirlos a mano.
-
-## Publicar en GitHub Pages
-
-1. Sube el repo a GitHub (rama `main`).
-2. En el repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Cada push a `main` regenera el JSON y publica. La URL aparece en la pestaña **Actions** y en **Settings → Pages**.
-
-## Editar los datos
-
-Los datos viven en `data/receptores.csv` (se abre con cualquier hoja de cálculo). Columnas:
-
-| Columna | Contenido |
+| Command | What it does |
 |---|---|
-| nombre | Título del receptor tal como lo publica la fuente |
-| enlace | URL del receptor |
-| pais, localidad | Ubicación declarada |
-| tipo | WebSDR, KiwiSDR u OpenWebRX |
-| bandas | VLF, LF, MF, HF, VHF, UHF, SHF (separadas por comas) |
-| frecuencias | Rangos en MHz separados por `; ` |
-| locator | Cuadrícula Maidenhead |
-| lat, lon | Coordenadas decimales (vacías si se desconocen) |
-| en_websdr_org | Sí/No |
-| fuente | Origen de la fila |
+| `python3 scripts/validar_datos.py` | Checks the CSV format and lists issues by line |
+| `python3 scripts/verificar_enlaces.py` | Checks every link (takes several minutes) |
+| `python3 scripts/informe_enlaces.py` | Prints the link status report |
+| `python3 scripts/generar_zonas.py` | Rebuilds the time zone to country table (needs `tzdata`) |
 
-Las incidencias conocidas están en [`docs/REVISION_DATOS.md`](docs/REVISION_DATOS.md).
+## Project layout
 
-## Créditos
+```text
+index.html               The page
+assets/                  Styles, app, translations and logo
+data/receptores.csv      Receivers: the only data file edited by hand
+data/estado_enlaces.csv  Link status, generated
+data/receptores.json     What the site loads, generated
+scripts/                 Python tools, standard library only
+docs/                    Data review notes and images
+.github/workflows/       Publish, check links, validate data
+```
 
-Datos recopilados de rx-tx.info y websdr.org; cada receptor pertenece a su operador. Mapa © colaboradores de OpenStreetMap. Librerías: Leaflet y Leaflet.markercluster.
+File, column and variable names are in Spanish, the language the project was written in.
+
+### Data columns
+
+| Column | Content |
+|---|---|
+| `nombre` | Receiver title, as published by the source |
+| `enlace` | Receiver URL |
+| `pais`, `localidad` | Declared country (in English) and place |
+| `tipo` | `WebSDR`, `KiwiSDR` or `OpenWebRX` |
+| `bandas` | `VLF, LF, MF, HF, VHF, UHF, SHF`, comma-separated |
+| `frecuencias` | Ranges in MHz, separated by `; ` |
+| `locator` | Maidenhead grid square |
+| `lat`, `lon` | Decimal degrees, empty if unknown |
+| `en_websdr_org` | Listed on websdr.org: `Sí` (yes) or `No` |
+| `fuente` | Where the row comes from |
+
+Known data issues are in [`docs/REVISION_DATOS.md`](docs/REVISION_DATOS.md).
+
+## Contributing
+
+Is a receiver missing, wrong or yours? [Open an issue](https://github.com/jamm87/sdr-repo/issues/new/choose) or read [CONTRIBUTING.md](CONTRIBUTING.md). The project history is in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+**Free for noncommercial use.** The code, design and texts are under the [PolyForm Noncommercial License 1.0.0](LICENSE.md):
+
+| You may | You may not |
+|---|---|
+| Use it, study it and run your own copy | Sell it or a modified version |
+| Change it and share your changes, keeping the license and the copyright notice | Use it in a paid product or service, or for commercial advantage |
+| Use it in schools, clubs, charities and public bodies | Sublicense it or remove the notice |
+
+For commercial use, [open an issue](https://github.com/jamm87/sdr-repo/issues/new/choose) to ask for permission. The table is a summary: the license text is what counts. This is source-available software, not open source as the OSI defines it.
+
+The license does not cover third-party material: receiver names, links and technical details come from the sources below and belong to their owners, and libraries, fonts and map data keep their own licenses.
+
+## Credits
+
+- Receiver data: [rx-tx.info](https://rx-tx.info/table-sdr-points) and [websdr.org](http://websdr.org/). Each receiver belongs to its operator; please use them considerately.
+- Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Libraries: [Leaflet](https://leafletjs.com/) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). Fonts: DM Sans and Geist.
+
+Made by [@jamm87](https://github.com/jamm87).

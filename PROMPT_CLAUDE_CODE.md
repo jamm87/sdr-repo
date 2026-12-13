@@ -1,38 +1,38 @@
-# Prompts para Claude Code
+# Prompts for Claude Code
 
-Copia y pega cada bloque en Claude Code, desde la carpeta del repo, en este orden. Espera a que termine cada uno antes de pasar al siguiente.
+The prompts the project started from, kept for reference. The first two are done; the last two are optional ideas.
 
-## 1. Arrancar el repo y publicarlo
-
-```
-Lee CLAUDE.md y README.md. Este repo es un directorio estático de receptores SDR con mapa para GitHub Pages.
-1. Ejecuta scripts/csv_a_json.py y dime el recuento.
-2. Levanta un servidor local (python3 -m http.server 8000) y comprueba que index.html carga el JSON sin errores en consola.
-3. Inicializa git en la rama main, crea un .gitignore razonable y haz el primer commit.
-4. Crea el repositorio en GitHub con gh (público, nombre: sdr-enlaces), súbelo y activa Pages con origen "GitHub Actions".
-5. Espera a que termine el workflow y dame la URL publicada.
-No cambies datos del CSV en este paso.
-```
-
-## 2. Revisar las incidencias de datos
+## 1. Set up the repository and publish it
 
 ```
-Lee docs/REVISION_DATOS.md. Para cada incidencia, muéstrame la fila actual del CSV y tu propuesta de corrección, separando claramente lo que es dato de la fuente de lo que es propuesta tuya.
-No apliques nada todavía: espera a que te diga cuáles aprobar. Las correcciones deben ser quirúrgicas (solo la celda afectada).
+Read CLAUDE.md and README.md. This repo is a static directory of SDR receivers with a map, for GitHub Pages.
+1. Run scripts/csv_a_json.py and tell me the count.
+2. Start a local server (python3 -m http.server 8000) and check that index.html loads the JSON with no console errors.
+3. Initialize git on the main branch, create a sensible .gitignore and make the first commit.
+4. Create the GitHub repository with gh (public, name: sdr-enlaces), push it and enable Pages with "GitHub Actions" as the source.
+5. Wait for the workflow to finish and give me the published URL.
+Do not change any CSV data in this step.
 ```
 
-## 3. (Opcional) Script de actualización
+## 2. Review the data issues
 
 ```
-Crea scripts/actualizar_rxtx.py que descargue https://rx-tx.info/map-sdr-points (todos los marcadores: elementos .geolocation-location con data-lat, data-lng, enlace y texto) y las páginas de https://rx-tx.info/table-sdr-points?page=N (columnas Title/enlace, Band, Country, City, QTH, Type), las una por enlace y genere un CSV con las mismas columnas que data/receptores.csv.
-- No sobrescribas data/receptores.csv: escribe data/rxtx_nuevo.csv y un informe de altas, bajas y cambios respecto al actual.
-- Respeta el sitio: una petición por segundo y un User-Agent identificable.
-- Conserva las filas con fuente "websdr.org".
-Pruébalo y enséñame el informe antes de tocar nada más.
+Read docs/REVISION_DATOS.md. For each issue, show me the current CSV row and your proposed correction, clearly separating what comes from the source and what is your proposal.
+Do not apply anything yet: wait until I tell you which ones to approve. Corrections must be surgical (only the affected cell).
 ```
 
-## 4. (Opcional) Mejoras del mapa
+## 3. (Optional) Update script
 
 ```
-Propón 3–5 mejoras para el mapa (por ejemplo: capa día/noche, filtro por rango de frecuencia, exportar la selección a CSV, botón "cerca de mí") con su coste aproximado. No implementes ninguna hasta que elija.
+Create scripts/actualizar_rxtx.py, which downloads https://rx-tx.info/map-sdr-points (all the markers: .geolocation-location elements with data-lat, data-lng, link and text) and the pages of https://rx-tx.info/table-sdr-points?page=N (columns Title/link, Band, Country, City, QTH, Type), joins them by link and generates a CSV with the same columns as data/receptores.csv.
+- Do not overwrite data/receptores.csv: write data/rxtx_nuevo.csv and a report of additions, removals and changes against the current one.
+- Respect the site: one request per second and an identifiable User-Agent.
+- Keep the rows whose source is "websdr.org".
+Test it and show me the report before touching anything else.
+```
+
+## 4. (Optional) Map improvements
+
+```
+Propose 3–5 improvements for the map (for example: day/night layer, filter by frequency range, export the selection to CSV, "near me" button) with their approximate cost. Do not implement any until I choose.
 ```

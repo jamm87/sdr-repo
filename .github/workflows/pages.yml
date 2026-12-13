@@ -1,4 +1,4 @@
-name: Publicar en GitHub Pages
+name: Publish to GitHub Pages
 
 on:
   push:
@@ -22,9 +22,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generar data/receptores.json desde el CSV
+      - name: Build data/receptores.json from the CSV
         run: python3 scripts/csv_a_json.py
-      - name: Preparar la carpeta del sitio
+      - name: Prepare the site folder
         run: |
           mkdir -p _site/data
           cp index.html _site/

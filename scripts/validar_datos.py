@@ -42,69 +42,69 @@ def revisar():
         lector = csv.reader(f)
         cabecera = next(lector)
         if cabecera != COLUMNAS:
-            errores.append((1, f"cabecera distinta de la esperada: {cabecera}"))
+            errores.append((1, f"unexpected header: {cabecera}"))
             return errores, avisos
         filas = [(lector.line_num, fila) for fila in lector]
 
     vistos = defaultdict(list)
     for linea, fila in filas:
         if len(fila) != len(COLUMNAS):
-            errores.append((linea, f"{len(fila)} columnas en vez de {len(COLUMNAS)}"))
+            errores.append((linea, f"{len(fila)} columns instead of {len(COLUMNAS)}"))
             continue
         r = dict(zip(COLUMNAS, fila))
         enlace = r["enlace"].strip()
         if not re.match(r"https?://[^/\s]+", enlace, re.I):
-            errores.append((linea, f"enlace no válido (solo http/https): {enlace!r}"))
+            errores.append((linea, f"invalid link (http/https only): {enlace!r}"))
         else:
             vistos[servidor(enlace)].append(linea)
         if r["tipo"] not in TIPOS:
-            errores.append((linea, f"tipo desconocido: {r['tipo']!r}"))
+            errores.append((linea, f"unknown type: {r['tipo']!r}"))
         malas = [b for b in (x.strip() for x in r["bandas"].split(",")) if b and b not in BANDAS]
         if malas:
-            errores.append((linea, f"bandas desconocidas: {', '.join(malas)}"))
+            errores.append((linea, f"unknown bands: {', '.join(malas)}"))
         if r["en_websdr_org"] not in ("Sí", "No"):
-            errores.append((linea, f"en_websdr_org debe ser Sí o No: {r['en_websdr_org']!r}"))
+            errores.append((linea, f"en_websdr_org must be Sí or No: {r['en_websdr_org']!r}"))
 
         lat, lon = r["lat"].strip(), r["lon"].strip()
         if bool(lat) != bool(lon):
-            errores.append((linea, "lat y lon: una tiene valor y la otra no"))
+            errores.append((linea, "lat and lon: one has a value and the other does not"))
         elif lat:
             try:
                 la, lo = float(lat), float(lon)
             except ValueError:
-                errores.append((linea, f"coordenadas no numéricas: {lat}, {lon}"))
+                errores.append((linea, f"non-numeric coordinates: {lat}, {lon}"))
             else:
                 if not (-90 <= la <= 90 and -180 <= lo <= 180):
-                    errores.append((linea, f"coordenadas fuera de rango: {lat}, {lon}"))
+                    errores.append((linea, f"coordinates out of range: {lat}, {lon}"))
                 elif la == 0 and lo == 0:
-                    errores.append((linea, "coordenadas 0,0 (dejarlas vacías)"))
+                    errores.append((linea, "0,0 coordinates (leave them empty)"))
 
         roto = [c for c in COLUMNAS if MOJIBAKE.search(r[c])]
         if roto:
-            avisos.append((linea, f"texto con codificación rota en {', '.join(roto)}"))
+            avisos.append((linea, f"badly encoded text in {', '.join(roto)}"))
         if not r["pais"].strip():
-            avisos.append((linea, "país vacío"))
+            avisos.append((linea, "empty country"))
         if r["locator"].strip().upper() == "JJ00":
-            avisos.append((linea, "locator JJ00 (valor por defecto, no es una ubicación)"))
+            avisos.append((linea, "locator JJ00 (default value, not a location)"))
         if not r["bandas"].strip() and not r["frecuencias"].strip():
-            avisos.append((linea, "sin bandas ni frecuencias"))
+            avisos.append((linea, "no bands or frequencies"))
         largas = [c for c in COLUMNAS if len(r[c]) > CELDA_LARGA]
         if largas:
-            avisos.append((linea, f"celda de más de {CELDA_LARGA} caracteres en {', '.join(largas)}"))
+            avisos.append((linea, f"cell longer than {CELDA_LARGA} characters in {', '.join(largas)}"))
 
     for (host, ruta), lineas in vistos.items():
         if len(lineas) > 1:
             otras = ", ".join(map(str, lineas[1:]))
-            avisos.append((lineas[0], f"mismo servidor que la(s) línea(s) {otras} ({host}{ruta})"))
+            avisos.append((lineas[0], f"same server as line(s) {otras} ({host}{ruta})"))
 
     return sorted(errores), sorted(avisos), len(filas)
 
 
 def agrupar(incidencias):
-    """{"país vacío": [9, 10, …]} para que el informe no tenga cien líneas iguales."""
+    """{"empty country": [9, 10, …]} para que el informe no tenga cien líneas iguales."""
     grupos = defaultdict(list)
     for linea, texto in incidencias:
-        clave = texto if not texto.startswith("mismo servidor") else None
+        clave = texto if not texto.startswith("same server") else None
         grupos[clave or f"{texto}"].append(linea)
     return grupos
 
@@ -116,13 +116,13 @@ def main():
     errores, avisos, total = revisar()
 
     if args.markdown:
-        print(f"{total} receptores en `data/receptores.csv`: "
-              f"**{len(errores)} errores**, {len(avisos)} avisos.\n")
-        for titulo, lista in (("Errores", errores), ("Avisos", avisos)):
+        print(f"{total} receivers in `data/receptores.csv`: "
+              f"**{len(errores)} errors**, {len(avisos)} warnings.\n")
+        for titulo, lista in (("Errors", errores), ("Warnings", avisos)):
             if not lista:
                 continue
-            print(f"<details{' open' if titulo == 'Errores' else ''}><summary>{titulo} ({len(lista)})</summary>\n")
-            print("| Líneas | Incidencia |\n|---|---|")
+            print(f"<details{' open' if titulo == 'Errors' else ''}><summary>{titulo} ({len(lista)})</summary>\n")
+            print("| Lines | Issue |\n|---|---|")
             for texto, lineas in sorted(agrupar(lista).items(), key=lambda kv: kv[1][0]):
                 ls = ", ".join(map(str, lineas[:40])) + (f" … (+{len(lineas) - 40})" if len(lineas) > 40 else "")
                 texto = texto.replace("|", "\\|")
@@ -130,10 +130,10 @@ def main():
             print("\n</details>\n")
     else:
         for linea, texto in errores:
-            print(f"ERROR línea {linea}: {texto}")
+            print(f"ERROR line {linea}: {texto}")
         for linea, texto in avisos:
-            print(f"aviso línea {linea}: {texto}")
-        print(f"{total} receptores: {len(errores)} errores, {len(avisos)} avisos")
+            print(f"warning line {linea}: {texto}")
+        print(f"{total} receivers: {len(errores)} errors, {len(avisos)} warnings")
     sys.exit(1 if errores else 0)
 
 

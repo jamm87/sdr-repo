@@ -1,0 +1,26 @@
+name: Add or fix a receiver
+description: A receiver is missing, has wrong data or should be removed
+title: "Receiver: "
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you need?
+      options: [Add a receiver, Fix its data, Remove it]
+    validations: { required: true }
+  - type: input
+    id: url
+    attributes:
+      label: Receiver URL
+      placeholder: http://example.com:8073/
+    validations: { required: true }
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [WebSDR, KiwiSDR, OpenWebRX, I don't know]
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Name, country, place, bands, or what is wrong. Leave out anything you are not sure of.

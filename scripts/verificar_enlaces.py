@@ -55,30 +55,30 @@ def clasificar(codigo, cabeceras, texto, url_pedida, url_final):
     """Devuelve (estado, motivo) a partir de una respuesta HTTP."""
     titulo = titulo_de(texto)
     if codigo == 401:
-        return "restringido", "pide usuario y contraseña (401)"
+        return "restringido", "asks for a user name and password (401)"
     if codigo in (403, 429, 503) and (
             cabeceras.get("cf-mitigated") or DESAFIO.search(titulo)):
-        return "dudoso", "desafío antibots"
+        return "dudoso", "anti-bot challenge"
     if codigo in (403, 429, 503) and BLOQUEO_WAF.search(texto):
-        return "dudoso", "bloqueado por un cortafuegos antibots"
+        return "dudoso", "blocked by an anti-bot firewall"
     if codigo in (403, 451):
-        return "restringido", f"acceso denegado ({codigo}){': ' + titulo if titulo else ''}"
+        return "restringido", f"access denied ({codigo}){': ' + titulo if titulo else ''}"
     if codigo == 429:
-        return "dudoso", "límite de peticiones (429)"
+        return "dudoso", "rate limit (429)"
     if codigo >= 400:
-        return "caido", f"error HTTP {codigo}"
+        return "caido", f"HTTP error {codigo}"
     if TITULO_CERRADO.search(titulo):
-        return "restringido", f"página de acceso cerrado: {titulo}"
+        return "restringido", f"closed access page: {titulo}"
     ruta = urllib.parse.urlsplit(url_final).path
     if RUTA_LOGIN.search(ruta) and not RUTA_LOGIN.search(urllib.parse.urlsplit(url_pedida).path):
-        return "restringido", "redirige a una página de login"
+        return "restringido", "redirects to a login page"
     return "ok", ""
 
 
 def comprobar(url):
     """Devuelve (estado, codigo, motivo)."""
     if not re.match(r"https?://", url, re.I):
-        return "dudoso", "", "no es un enlace http(s)"
+        return "dudoso", "", "not an http(s) link"
     pet = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "text/html,*/*"})
     try:
         try:
@@ -96,8 +96,8 @@ def comprobar(url):
     except Exception as e:  # un enlace raro no debe tumbar toda la pasada
         causa = getattr(e, "reason", e)
         if isinstance(causa, ssl.SSLCertVerificationError):
-            return "dudoso", "", "certificado no válido"
-        return "caido", "", f"sin respuesta ({type(causa).__name__})"
+            return "dudoso", "", "invalid certificate"
+        return "caido", "", f"no answer ({type(causa).__name__})"
 
 
 def leer_estado():

@@ -1,35 +1,35 @@
-# Revisión de datos — incidencias
+# Data review: known issues
 
-Revisión del 29/11/2026 sobre `data/receptores.csv` (2.421 receptores al empezar). Los números son **líneas del CSV** (la cabecera es la línea 1).
+Review of 29 November 2026 of `data/receptores.csv` (2,421 receivers at the start). Numbers are **CSV lines** (the header is line 1).
 
-`python3 scripts/validar_datos.py` vuelve a sacar esta lista en cualquier momento, y la acción **Verificar enlaces** la publica en la issue *Estado de los enlaces*.
+`python3 scripts/validar_datos.py` produces this list again at any time, and the **Check links** action publishes it in the *Link status report* issue.
 
-## Corregido
+## Fixed
 
-- **Texto con codificación rota (mojibake)** en el nombre de las líneas 20, 33, 201, 354, 1325 y 1577. Se ha recuperado el texto original deshaciendo la doble codificación, sin reescribir nada a mano: `Villa Cañás`, `Itajaí`, `“Troyka”`, `Lignières`, y en la 354 la bandera 🇫🇮 y los `•`.
-- **País de la línea 1195**: era `New Zealand / Waitangi`, pero el locator `JN47DA`, las coordenadas (47.02, 8.30) y la IP (Swisscom) apuntan a Suiza. Ahora `Switzerland`, con la localidad vacía porque no se sabe cuál es.
-- **Locator `JJ00`** (valor por defecto, 0°/0°) vaciado en las líneas 2–8 y 748.
-- **Países vacíos** rellenados a partir del nombre o la localidad: Balashiha → Russian Federation, Tauranga → New Zealand, Graz → Austria, Belp → Switzerland, Guánica → Puerto Rico, Kirk Michael → Isle of Man, Skopje / Usje → North Macedonia.
-- **32 duplicados borrados** (mismo host y ruta; solo cambiaba `http`/`https`, el `:80` o un `#fragmento`). De cada grupo se quedó la fila con mejor estado de enlace, luego la de más bandas y frecuencias, luego la `https`. Quedan 2.389 receptores.
+- **Badly encoded text (mojibake)** in the names on lines 20, 33, 201, 354, 1325 and 1577. The original text was recovered by undoing the double encoding, with nothing rewritten by hand: `Villa Cañás`, `Itajaí`, `“Troyka”`, `Lignières`, and on line 354 the 🇫🇮 flag and the `•`.
+- **Country on line 1195**: it was `New Zealand / Waitangi`, but the locator `JN47DA`, the coordinates (47.02, 8.30) and the IP (Swisscom) point to Switzerland. Now `Switzerland`, with an empty location because it is not known.
+- **Locator `JJ00`** (default value, 0°/0°) emptied on lines 2–8 and 748.
+- **Empty countries** filled in from the name or place: Balashiha → Russian Federation, Tauranga → New Zealand, Graz → Austria, Belp → Switzerland, Guánica → Puerto Rico, Kirk Michael → Isle of Man, Skopje / Usje → North Macedonia.
+- **32 duplicates removed** (same host and path; only `http`/`https`, `:80` or a `#fragment` differed). Each group kept the row with the best link status, then the one with more bands and frequencies, then the `https` one. 2,389 receivers remain.
 
-Los números de línea de esta lista y de la siguiente son los de antes del borrado.
+Line numbers in this list and the next are those from before the removal.
 
-## Pendiente de decisión
+## Awaiting a decision
 
-- **Línea 748**: `Ghana / Takoradi` con dominio `freeboxos.fr` (proveedor francés). Se deja el país en duda.
-- **Líneas 2–3**: sin país ni ubicación ni pista en el nombre.
-- **Posibles duplicados no borrados** porque el enlace no es idéntico: `10–11` y `1619–1620` (proxy de KiwiSDR con y sin `:8073`), y con host distinto pero mismo nombre y coordenadas `566–567` (DL0HGN), `798` con `797`, `1621–1622` y `1623–1624`.
-- No son duplicados: 506–508 y 665 (DL0HT, rutas distintas), 671 (OpenWebRX en el puerto 9999) y 1757–1758 (`/receiverbook/` es otra página).
+- **Line 748**: `Ghana / Takoradi` with a `freeboxos.fr` domain (a French provider). The country is left in doubt.
+- **Lines 2–3**: no country, no location and no hint in the name.
+- **Possible duplicates not removed** because the link is not identical: `10–11` and `1619–1620` (KiwiSDR proxy with and without `:8073`), and with a different host but the same name and coordinates `566–567` (DL0HGN), `798` with `797`, `1621–1622` and `1623–1624`.
+- Not duplicates: 506–508 and 665 (DL0HT, different paths), 671 (OpenWebRX on port 9999) and 1757–1758 (`/receiverbook/` is another page).
 
-### Datos que faltan
+### Missing data
 
-- 49 receptores sin bandas ni frecuencias (la mayoría OpenWebRX). No se pueden rellenar sin consultar cada receptor.
-- 8 receptores tenían coordenadas `0,0` en la fuente; se dejaron vacías.
-- Celdas de frecuencias de más de 10.000 caracteres en 179 (más de 46.000), 519, 1011 y 1012: listas enormes de la fuente.
+- 49 receivers without bands or frequencies (most of them OpenWebRX). They cannot be filled in without querying each receiver.
+- 8 receivers had `0,0` coordinates in the source; they were left empty.
+- Frequency cells of more than 10,000 characters on 179 (more than 46,000), 519, 1011 and 1012: huge lists from the source.
 
-## Parece error pero no lo es
+## Looks like an error but is not
 
-- Frecuencias negativas (63 filas, p. ej. `-17.400–47.400 MHz`): perfiles que arrancan en 0 MHz; la fuente calcula centro ± media banda.
-- KiwiSDR por encima de 30 MHz: Web-888 / RX-888 / FlyDog o conversores.
-- Receptores de EE. UU. y Rusia lejos del centro del país: Hawái, Alaska, Siberia.
-- Las tres estaciones EA3SPAIN (Esparreguera, Hostalets de Pierola, Collbató) comparten coordenadas: probablemente copiadas; no se puede saber cuál es la buena sin preguntar al club.
+- Negative frequencies (63 rows, for example `-17.400–47.400 MHz`): profiles that start at 0 MHz; the source computes center ± half the bandwidth.
+- KiwiSDR above 30 MHz: Web-888 / RX-888 / FlyDog, or converters.
+- Receivers in the US and Russia far from the center of the country: Hawaii, Alaska, Siberia.
+- The three EA3SPAIN stations (Esparreguera, Hostalets de Pierola, Collbató) share coordinates: probably copied; there is no way to know which is right without asking the club.

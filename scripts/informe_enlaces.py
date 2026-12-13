@@ -15,6 +15,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from csv_a_json import ESTADO, ORIGEN, ocultos  # noqa: E402
 
 ORDEN = ["ok", "dudoso", "caido", "restringido"]
+# El informe se publica en GitHub, en inglés; en los datos los estados siguen en español.
+INGLES = {"ok": "ok", "dudoso": "doubtful", "caido": "down", "restringido": "restricted"}
 
 
 def leer(ruta):
@@ -45,40 +47,40 @@ def main():
 
     cuenta = {k: sum(r["estado"] == k for r in estado.values()) for k in ORDEN}
     fecha = max((r["comprobado"] for r in estado.values()), default="—")
-    print(f"Comprobados {len(estado)} enlaces el {fecha}: "
-          + ", ".join(f"{k} {v}" for k, v in cuenta.items()) + f". **{len(ocultar)} ocultos en la web.**\n")
+    print(f"{len(estado)} links checked on {fecha}: "
+          + ", ".join(f"{INGLES[k]} {v}" for k, v in cuenta.items()) + f". **{len(ocultar)} hidden on the site.**\n")
 
     cambios = [(u, anterior[u]["estado"], r["estado"]) for u, r in estado.items()
                if u in anterior and anterior[u]["estado"] != r["estado"]]
     nuevos = [u for u in estado if anterior and u not in anterior]
     if anterior:
-        print(f"### Cambios desde la verificación anterior ({len(cambios)})\n")
+        print(f"### Changes since the previous check ({len(cambios)})\n")
         if cambios:
-            print("| Receptor | Antes | Ahora | Enlace |\n|---|---|---|---|")
+            print("| Receiver | Before | Now | Link |\n|---|---|---|---|")
             for u, antes, ahora in sorted(cambios, key=lambda c: (ORDEN.index(c[2]), c[0])):
-                print(f"| {celda(nombres.get(u, ('',))[0])[:60]} | {antes} | {ahora} | <{u}> |")
+                print(f"| {celda(nombres.get(u, ('',))[0])[:60]} | {INGLES[antes]} | {INGLES[ahora]} | <{u}> |")
         else:
-            print("Ninguno.")
+            print("None.")
         if nuevos:
-            print(f"\n{len(nuevos)} enlaces comprobados por primera vez.")
+            print(f"\n{len(nuevos)} links checked for the first time.")
         print()
 
-    print(f"### Ocultos en la web ({len(ocultar)})\n")
-    print("Acceso cerrado (se ocultan al momento) o caídos más de 14 días en 3 comprobaciones.\n")
+    print(f"### Hidden on the site ({len(ocultar)})\n")
+    print("Closed access (hidden at once), or down for at least 14 days and 3 checks.\n")
     if ocultar:
-        print("| Receptor | País | Enlace | Motivo |\n|---|---|---|---|")
+        print("| Receiver | Country | Link | Reason |\n|---|---|---|---|")
         for u in sorted(ocultar):
             print(fila(u, estado[u]))
     print()
 
     for clave, titulo, nota in (
-        ("dudoso", "Dudosos", "No se ocultan: antibots, certificados o límites de peticiones. Conviene abrirlos a mano."),
-        ("caido", "Caídos todavía visibles", "Se ocultarán si siguen sin responder."),
+        ("dudoso", "Doubtful", "Not hidden: anti-bot pages, certificates or rate limits. Worth opening by hand."),
+        ("caido", "Down but still visible", "They will be hidden if they keep failing."),
     ):
         lista = [u for u, r in estado.items() if r["estado"] == clave and u not in ocultar]
         print(f"<details><summary>{titulo} ({len(lista)})</summary>\n\n{nota}\n")
         if lista:
-            print("| Receptor | País | Enlace | Motivo |\n|---|---|---|---|")
+            print("| Receiver | Country | Link | Reason |\n|---|---|---|---|")
             for u in sorted(lista):
                 print(fila(u, estado[u]))
         print("\n</details>\n")
