@@ -60,10 +60,10 @@ Everything starts from one CSV file. On every push to `main`, GitHub Actions joi
 ```mermaid
 flowchart TD
     A["Check the link"] --> B{"Does it answer?"}
+    B -- "No answer or error" --> C["caido"]
     B -- "Yes, normally" --> OK["ok: visible"]
     B -- "Login or access denied" --> R["restringido: hidden at once"]
     B -- "Anti-bot, certificate or rate limit" --> D["dudoso: visible"]
-    B -- "No answer or error" --> C["caido"]
     C --> E{"3 failed days and<br/>14 days down?"}
     E -- No --> V["Still visible"]
     E -- Yes --> H["Hidden until it answers again"]
