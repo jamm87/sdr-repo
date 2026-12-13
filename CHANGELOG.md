@@ -268,6 +268,10 @@ Live site: https://jamm87.github.io/sdr-repo/
   - If it still does not fit, only the steps scroll: the header and the button stay in place.
   - Scroll bars in the whole site are dark and have no light track.
 
+### Language selector
+- **Request:** its arrow was too close to the edge and did not match the other selectors.
+- **Done:** same arrow, margins and text size as the filters.
+
 ---
 
 ## Pending
