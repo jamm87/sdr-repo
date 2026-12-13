@@ -201,6 +201,7 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
 - **Petición:** un modal con un pequeño onboarding al llegar a la web por primera vez.
 - **Hecho:**
   - Qué es un receptor SDR y tres pasos: encontrar uno, mirar su ficha y escuchar. En los seis idiomas.
+  - La numeración de los pasos va a la izquierda (comentario en el lienzo).
   - Sale una sola vez por navegador; se vuelve a abrir con «cómo funciona», en el pie.
   - En teléfonos incluye el aviso de pantalla grande, para no enseñar dos mensajes.
 

@@ -531,10 +531,10 @@ a:hover { text-decoration: underline; }
 .bv-cuerpo h2:focus { outline: none; }   /* recibe el foco para que el lector empiece por el título */
 .bv-intro { margin: 12px 0 0; font-size: 15px; line-height: 23px; color: var(--suave); }
 .pasos { display: grid; gap: 16px; margin: 22px 0 26px; padding: 0; list-style: none; }
-.pasos li { display: flex; justify-content: space-between; gap: 20px; }
+.pasos li { display: flex; gap: 16px; }
 .pasos strong { font-size: 16px; line-height: 22px; font-weight: 500; }
 .pasos p { margin: 2px 0 0; color: var(--suave); }
-.paso-n { flex: none; line-height: 22px; color: var(--suave); }
+.paso-n { flex: none; width: 20px; line-height: 22px; color: var(--suave); }
 .bv-movil { margin: 0 0 22px; padding: 12px 14px; color: var(--suave); background: rgba(212, 212, 212, .1); border-radius: var(--r); }
 .bv-movil strong { font-weight: 500; color: var(--texto); }
 .bienvenida .boton-principal { height: 40px; padding: 0 22px; }
