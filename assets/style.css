@@ -25,9 +25,7 @@
   --font: "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif;
   --heading: Geist, "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif;
 
-  --r: 10px;          /* small pieces */
-  --r-panel: 24px;    /* cards */
-  --pill: 9999px;  /* buttons and fields */
+  --r: 8px;           /* every corner: cards, buttons and fields */
   --gap: 16px;
   --height: 34px;
 }
@@ -36,7 +34,18 @@
 [hidden] { display: none !important; }
 
 html, body { height: 100%; }
-html { scrollbar-color: var(--border) transparent; }   /* inherited: discreet bars, no light track */
+
+/* Scroll bars: a thin thumb, no track and no arrow buttons. Chrome ignores these rules if
+   scrollbar-width or scrollbar-color are set, so those are only for the other browsers. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { margin: 4px 0; background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { background: var(--border) padding-box; border: 3px solid transparent; border-radius: var(--r); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--dim); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+}
 body {
   margin: 0;
   font: 400 14px/20px var(--font);
@@ -68,7 +77,7 @@ a:hover { text-decoration: underline; }
   position: absolute; left: 8px; top: -40px; z-index: 2000;
   padding: 6px 12px;
   color: var(--panel); background: var(--white);
-  border-radius: var(--pill);
+  border-radius: var(--r);
 }
 .skip:focus { top: 8px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -86,7 +95,7 @@ a:hover { text-decoration: underline; }
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   border: 1px solid var(--line);
-  border-radius: 19px;
+  border-radius: var(--r);
 }
 .bar h1 { margin: 0; font-size: 16px; font-weight: 500; white-space: nowrap; }
 /* Brand: spectrum trace and waterfall, like the screen of an SDR receiver */
@@ -113,7 +122,7 @@ a:hover { text-decoration: underline; }
   color: var(--soft);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 .phone-notice p { flex: 1; margin: 0; }
 .phone-notice strong { font-weight: 500; color: var(--text); }
@@ -125,7 +134,7 @@ a:hover { text-decoration: underline; }
   color: var(--panel);
   background: var(--white);
   border: 0;
-  border-radius: var(--pill);
+  border-radius: var(--r);
   cursor: pointer;
 }
 @media (max-width: 600px) {
@@ -144,7 +153,7 @@ a:hover { text-decoration: underline; }
   appearance: none;
   background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7' fill='none' stroke='%23c2c2c2' stroke-width='1.5'%3E%3Cpath d='M.8.8l4.7 4.7L10.2.8'/%3E%3C/svg%3E") right 14px center / 11px 7px no-repeat;
   border: 1px solid var(--border);
-  border-radius: var(--pill);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .language:hover { background-color: var(--hover); }
@@ -168,7 +177,7 @@ a:hover { text-decoration: underline; }
   color: var(--text);
   background-color: var(--panel);
   border: 1px solid var(--border);
-  border-radius: var(--pill);
+  border-radius: var(--r);
 }
 .filters #f-text {
   padding-left: 36px;
@@ -214,7 +223,7 @@ a:hover { text-decoration: underline; }
   max-height: min(360px, 60vh);
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 19px;
+  border-radius: var(--r);
   overflow: hidden;
 }
 /* The last one opens its panel to the left, to stay inside the screen */
@@ -228,10 +237,10 @@ a:hover { text-decoration: underline; }
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--pill);
+  border-radius: var(--r);
 }
 .multi-search:focus { border-color: var(--focus); }
-.multi-options { overflow: hidden auto; padding: 6px; scrollbar-width: thin; }
+.multi-options { overflow: hidden auto; padding: 6px; }
 .multi-op {
   display: flex; align-items: center; gap: 8px;
   min-height: 30px;
@@ -257,7 +266,7 @@ a:hover { text-decoration: underline; }
   height: 30px; padding: 0 12px;
   font: inherit; font-size: 13px; font-weight: 500;
   color: var(--text);
-  background: none; border: 0; border-radius: var(--pill);
+  background: none; border: 0; border-radius: var(--r);
   cursor: pointer;
 }
 .multi-clear:hover { background: var(--hover); }
@@ -265,7 +274,7 @@ a:hover { text-decoration: underline; }
   height: 30px; padding: 0 14px;
   font: inherit; font-size: 13px; font-weight: 500;
   color: var(--panel); background: var(--white);
-  border: 0; border-radius: var(--pill); cursor: pointer;
+  border: 0; border-radius: var(--r); cursor: pointer;
 }
 
 /* Map + table */
@@ -276,15 +285,14 @@ a:hover { text-decoration: underline; }
   min-height: 0;
   padding: 0 var(--gap);
 }
-#map { min-height: 320px; background: #1b1b1b; border: 1px solid var(--line); border-radius: var(--r-panel); }
+#map { min-height: 320px; background: #1b1b1b; border: 1px solid var(--line); border-radius: var(--r); }
 /* OpenStreetMap tiles are light: turn them gray and invert them */
 #map .leaflet-tile-pane, .sheet-map .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.9) brightness(.95); }
 
 .list {
   overflow: auto; min-height: 0;
   background: var(--panel);
-  border: 1px solid var(--line); border-radius: var(--r-panel);
-  scrollbar-width: thin;
+  border: 1px solid var(--line); border-radius: var(--r);
 }
 .list table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .list col.c-country { width: 16%; }
@@ -299,7 +307,7 @@ a:hover { text-decoration: underline; }
   vertical-align: middle;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c2c2c2' stroke-width='1.5'%3E%3Cpath d='M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8Z'/%3E%3Ccircle cx='8' cy='6.5' r='1.6'/%3E%3C/svg%3E") center / 16px no-repeat;
   border: 1px solid transparent;
-  border-radius: var(--pill);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .show-map:hover { background-color: var(--panel); border-color: var(--border); }
@@ -335,7 +343,7 @@ a:hover { text-decoration: underline; }
   background: none; border: 0; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.open-sheet:focus-visible { outline-offset: -2px; border-radius: 4px; }
+.open-sheet:focus-visible { outline-offset: -2px; border-radius: var(--r); }
 .open-sheet:hover { color: var(--white); text-decoration: underline; }
 .list tbody tr.current td { background: var(--sel); }
 .list tbody tr.current td:first-child { box-shadow: inset 3px 0 0 var(--focus); }
@@ -350,7 +358,7 @@ a:hover { text-decoration: underline; }
   color: var(--text);
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: var(--pill);
+  border-radius: var(--r);
   cursor: pointer;
 }
 #more:hover { background: var(--hover); }
@@ -374,7 +382,7 @@ a:hover { text-decoration: underline; }
   border: 0; cursor: pointer;
 }
 .frame button + button { border-left: 1px solid var(--border); }
-.frame button:focus-visible { outline-offset: -3px; border-radius: var(--pill); }
+.frame button:focus-visible { outline-offset: -3px; border-radius: var(--r); }
 .frame button:hover { background: var(--hover); }
 .legend {
   padding: 6px 12px;
@@ -419,7 +427,7 @@ a:hover { text-decoration: underline; }
 .marker-cluster:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 .leaflet-bar { border: 1px solid var(--border) !important; box-shadow: none !important; border-radius: var(--r) !important; overflow: hidden; }
-.leaflet-bar.frame { border-radius: var(--pill) !important; }
+.leaflet-bar.frame { border-radius: var(--r) !important; }
 .leaflet-bar a { color: var(--text) !important; background: var(--panel) !important; border-color: var(--border) !important; }
 .leaflet-bar a:hover { background: var(--hover) !important; }
 .leaflet-bar a.leaflet-disabled { color: #8a8a8a !important; }
@@ -431,7 +439,7 @@ a:hover { text-decoration: underline; }
 }
 .leaflet-container .leaflet-control-attribution a { color: var(--text); text-decoration: underline; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { color: var(--text); background: var(--panel); border: 1px solid #4a4a4a; box-shadow: none; }
-.leaflet-popup-content-wrapper { border-radius: 19px; }
+.leaflet-popup-content-wrapper { border-radius: var(--r); }
 .leaflet-container a.leaflet-popup-close-button { top: 6px; right: 6px; color: var(--soft); }
 .leaflet-container a.leaflet-popup-close-button:hover { color: var(--white); }
 .leaflet-popup-content { margin: 14px 18px; font: 400 13px/19px var(--font); }
@@ -446,7 +454,7 @@ a:hover { text-decoration: underline; }
 .show-sheet {
   height: 32px; margin-top: 6px; padding: 0 14px;
   font: inherit; font-weight: 500; color: var(--panel);
-  background: var(--white); border: 0; border-radius: var(--pill); cursor: pointer;
+  background: var(--white); border: 0; border-radius: var(--r); cursor: pointer;
 }
 .show-sheet:hover { background: #dcdcdc; }
 
@@ -458,7 +466,7 @@ a:hover { text-decoration: underline; }
   color: var(--text);
   background: var(--panel);
   border: 1px solid #4a4a4a;
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 .sheet[open] { display: flex; flex-direction: column; }
 .sheet::backdrop { background: rgba(0, 0, 0, .7); }
@@ -470,19 +478,19 @@ a:hover { text-decoration: underline; }
 .sheet-head h2 { flex: 1; margin: 0; font: 500 24px/30px var(--heading); overflow-wrap: anywhere; }
 .sheet-close {
   flex: none; width: 36px; height: 36px; margin: -3px -10px 0 0;
-  background: none; border: 0; border-radius: var(--pill); cursor: pointer;
+  background: none; border: 0; border-radius: var(--r); cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c2c2c2' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: center; background-size: 16px;
 }
 .sheet-close:hover { background-color: var(--hover); }
-.sheet-body { overflow: auto; padding: 18px 28px 28px; scrollbar-width: thin; }
+.sheet-body { overflow: auto; padding: 18px 28px 28px; }
 .sheet .dim { color: var(--dim); font-weight: 400; }
 .sheet-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .button-primary, .sheet .button {
   display: inline-flex; align-items: center;
   height: var(--height); padding: 0 16px;
   font: inherit; font-weight: 500;
-  border-radius: var(--pill); cursor: pointer;
+  border-radius: var(--r); cursor: pointer;
 }
 .button-primary { color: var(--panel); background: var(--white); border: 1px solid var(--white); }
 .button-primary:hover { text-decoration: none; background: #dcdcdc; }
@@ -529,10 +537,10 @@ a:hover { text-decoration: underline; }
   height: 104px; padding: 0 28px;
   background: linear-gradient(90deg, #f2a65a, #e8735a 30%, #2b57d6);
 }
-.welcome-horizon img { display: block; margin-bottom: -20px; border: 4px solid var(--panel); border-radius: 18px; width: 64px; height: 64px; }
+.welcome-horizon img { display: block; margin-bottom: -20px; background: var(--panel); border: 4px solid var(--panel); border-radius: var(--r); width: 64px; height: 64px; }
 .welcome .sheet-close { position: absolute; top: 14px; right: 14px; margin: 0; background-color: var(--panel); }
 .welcome .sheet-close:hover { background-color: var(--hover); }
-.welcome-body { min-height: 0; overflow: hidden auto; scrollbar-width: thin; padding: 36px 28px 4px; }
+.welcome-body { min-height: 0; overflow: hidden auto; padding: 36px 28px 4px; }
 .welcome-foot { flex: none; padding: 20px 28px 28px; }
 .welcome-body h2 { margin: 0; font: 500 28px/32px var(--heading); letter-spacing: -.02em; text-wrap: balance; }
 .welcome-body h2:focus { outline: none; }   /* takes the focus so that screen readers start with the title */
@@ -546,7 +554,7 @@ a:hover { text-decoration: underline; }
 .welcome-phone strong { font-weight: 500; color: var(--text); }
 .welcome .button-primary { height: 40px; padding: 0 22px; }
 @media (max-width: 600px) {
-  .welcome { width: calc(100vw - 24px); height: fit-content; max-height: calc(100dvh - 24px); margin: auto; border: 1px solid #4a4a4a; border-radius: var(--r-panel); }
+  .welcome { width: calc(100vw - 24px); height: fit-content; max-height: calc(100dvh - 24px); margin: auto; border: 1px solid #4a4a4a; border-radius: var(--r); }
   .welcome-horizon { height: 72px; padding: 0 20px; }
   .welcome-body { padding: 32px 20px 4px; }
   .welcome-foot { padding: 16px 20px 20px; }
@@ -557,7 +565,7 @@ a:hover { text-decoration: underline; }
 @media (max-height: 700px) {
   .welcome { max-height: calc(100dvh - 24px); }
   .welcome-horizon { height: 60px; }
-  .welcome-horizon img { width: 52px; height: 52px; border-radius: 15px; }
+  .welcome-horizon img { width: 52px; height: 52px; border-radius: var(--r); }
   .welcome-body { padding-top: 30px; }
   .welcome-body h2 { font-size: 24px; line-height: 28px; }
   .welcome-intro { margin-top: 8px; font-size: 14px; line-height: 21px; }
@@ -630,8 +638,8 @@ a:hover { text-decoration: underline; }
     cursor: pointer;
   }
   .views button + button { border-left: 0; }
-  .views button:first-child { border-radius: var(--pill) 0 0 var(--pill); }
-  .views button:last-child { border-radius: 0 var(--pill) var(--pill) 0; }
+  .views button:first-child { border-radius: var(--r) 0 0 var(--r); }
+  .views button:last-child { border-radius: 0 var(--r) var(--r) 0; }
   .views button[aria-pressed="true"] { color: var(--panel); background: var(--white); border-color: var(--white); }
   .views button:focus-visible { position: relative; z-index: 1; }
 

@@ -272,6 +272,12 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Request:** its arrow was too close to the edge and did not match the other selectors.
 - **Done:** same arrow, margins and text size as the filters.
 
+### Corners and scroll bars
+- **Request:** the scroll bar did not fit the design; set every radius to 8.
+- **Done:**
+  - 8 px corners on cards, dialogs, buttons, fields and popups. Map dots and clusters stay round.
+  - Scroll bars without arrow buttons or track: a thin thumb that stays clear of the corners.
+
 ---
 
 ## Pending
