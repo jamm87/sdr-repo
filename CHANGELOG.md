@@ -261,6 +261,13 @@ Live site: https://jamm87.github.io/sdr-repo/
   - The report says how many links keep an earlier result.
   - Restored the Spanish pattern for closed pages («acceso restringido»), broken when the code moved to English. It had not changed any result.
 
+### Welcome without a scroll bar
+- **Request:** remove the ugly scroll bar from the welcome dialog.
+- **Done:**
+  - More compact on low windows, such as laptops, so that it fits whole.
+  - If it still does not fit, only the steps scroll: the header and the button stay in place.
+  - Scroll bars in the whole site are dark and have no light track.
+
 ---
 
 ## Pending

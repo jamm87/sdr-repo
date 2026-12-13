@@ -36,6 +36,7 @@
 [hidden] { display: none !important; }
 
 html, body { height: 100%; }
+html { scrollbar-color: var(--border) transparent; }   /* inherited: discreet bars, no light track */
 body {
   margin: 0;
   font: 400 14px/20px var(--font);
@@ -517,33 +518,50 @@ a:hover { text-decoration: underline; }
 }
 
 /* Welcome: first visit */
-.welcome { width: min(520px, calc(100vw - 32px)); overflow: hidden auto; scrollbar-width: thin; }
+/* If it does not fit, only the steps scroll: the header and the button stay in place. */
+.welcome { width: min(560px, calc(100vw - 32px)); overflow: hidden; }
 .welcome-horizon {
   flex: none; display: flex; align-items: flex-end;
+  position: relative; z-index: 1;   /* the logo overlaps the text area */
   height: 104px; padding: 0 28px;
   background: linear-gradient(90deg, #f2a65a, #e8735a 30%, #2b57d6);
 }
 .welcome-horizon img { display: block; margin-bottom: -20px; border: 4px solid var(--panel); border-radius: 18px; width: 64px; height: 64px; }
 .welcome .sheet-close { position: absolute; top: 14px; right: 14px; margin: 0; background-color: var(--panel); }
 .welcome .sheet-close:hover { background-color: var(--hover); }
-.welcome-body { padding: 36px 28px 28px; }
+.welcome-body { min-height: 0; overflow: hidden auto; scrollbar-width: thin; padding: 36px 28px 4px; }
+.welcome-foot { flex: none; padding: 20px 28px 28px; }
 .welcome-body h2 { margin: 0; font: 500 28px/32px var(--heading); letter-spacing: -.02em; text-wrap: balance; }
 .welcome-body h2:focus { outline: none; }   /* takes the focus so that screen readers start with the title */
 .welcome-intro { margin: 12px 0 0; font-size: 15px; line-height: 23px; color: var(--soft); }
-.steps { display: grid; gap: 16px; margin: 22px 0 26px; padding: 0; list-style: none; }
+.steps { display: grid; gap: 16px; margin: 22px 0 0; padding: 0; list-style: none; }
 .steps li { display: flex; gap: 16px; }
 .steps strong { font-size: 16px; line-height: 22px; font-weight: 500; }
 .steps p { margin: 2px 0 0; color: var(--soft); }
 .step-n { flex: none; width: 20px; line-height: 22px; color: var(--soft); }
-.welcome-phone { margin: 0 0 22px; padding: 12px 14px; color: var(--soft); background: rgba(212, 212, 212, .1); border-radius: var(--r); }
+.welcome-phone { margin: 22px 0 0; padding: 12px 14px; color: var(--soft); background: rgba(212, 212, 212, .1); border-radius: var(--r); }
 .welcome-phone strong { font-weight: 500; color: var(--text); }
 .welcome .button-primary { height: 40px; padding: 0 22px; }
 @media (max-width: 600px) {
   .welcome { width: calc(100vw - 24px); height: fit-content; max-height: calc(100dvh - 24px); margin: auto; border: 1px solid #4a4a4a; border-radius: var(--r-panel); }
   .welcome-horizon { height: 72px; padding: 0 20px; }
-  .welcome-body { padding: 32px 20px 20px; }
+  .welcome-body { padding: 32px 20px 4px; }
+  .welcome-foot { padding: 16px 20px 20px; }
   .welcome-body h2 { font-size: 24px; line-height: 28px; }
   .welcome .button-primary { width: 100%; justify-content: center; }
+}
+/* Laptops and other low windows */
+@media (max-height: 700px) {
+  .welcome { max-height: calc(100dvh - 24px); }
+  .welcome-horizon { height: 60px; }
+  .welcome-horizon img { width: 52px; height: 52px; border-radius: 15px; }
+  .welcome-body { padding-top: 30px; }
+  .welcome-body h2 { font-size: 24px; line-height: 28px; }
+  .welcome-intro { margin-top: 8px; font-size: 14px; line-height: 21px; }
+  .steps { gap: 10px; margin-top: 16px; }
+  .steps p { margin-top: 0; }
+  .welcome-phone { margin-top: 14px; }
+  .welcome-foot { padding-top: 14px; padding-bottom: 18px; }
 }
 
 /* Footer */
