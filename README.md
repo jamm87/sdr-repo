@@ -76,6 +76,8 @@ flowchart TD
 | `down` | No answer, or an error | After 3 failed checks on different days and at least 14 days down |
 | `doubtful` | Anti-bot challenge, invalid certificate or rate limit | No |
 
+Links that fail are tried twice. When many links on the same server fail together, the run proves nothing about them, so they keep their previous result.
+
 Nothing is deleted from the CSV: a hidden receiver returns when it answers again. Checks run from GitHub's servers, so a regional block there may not affect you. Each run rewrites the [link status report](https://github.com/jamm87/sdr-repo/issues?q=is%3Aissue+label%3Alink-report).
 
 ## Run it locally

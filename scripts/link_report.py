@@ -47,6 +47,9 @@ def main():
     date = max((r["checked"] for r in status.values()), default="—")
     print(f"{len(status)} links checked on {date}: "
           + ", ".join(f"{k} {v}" for k, v in counts.items()) + f". **{len(hidden)} hidden on the site.**\n")
+    kept = sum(r["checked"] < date for r in status.values())
+    if kept:
+        print(f"{kept} links keep an earlier result: too many failed together on the same server or network.\n")
 
     changes = [(u, previous[u]["status"], r["status"]) for u, r in status.items()
                if u in previous and previous[u]["status"] != r["status"]]

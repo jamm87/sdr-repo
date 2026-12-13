@@ -9,6 +9,10 @@ Statuses:
   restricted  asks for credentials or denies access (401, 403, login or restricted access page)
   down        does not answer, or returns an error
   doubtful    cannot be decided (anti-bot challenge, invalid certificate, rate limit)
+
+Links that do not answer are tried twice. If many links behind the same IP address fail
+together (or many of the rest do), the problem is that server or the network of the
+checker: those links keep their previous result, with its date.
 """
 import argparse
 import concurrent.futures as cf
@@ -18,11 +22,13 @@ import html
 import http.client
 import pathlib
 import re
+import socket
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "receivers.csv"
@@ -32,10 +38,15 @@ FIELDS = ["url", "status", "code", "reason", "consecutive_failures", "down_since
 USER_AGENT = "sdr-repo-link-checker/1.0"
 TIMEOUT = 20                 # seconds per request
 MAX_BYTES = 200_000         # enough to recognize the page
-THREADS = 24                  # different servers in parallel
+THREADS = 32                 # links checked at the same time
+PER_IP = 8                   # of which, at most this many on the same IP address
+RETRY_PAUSE = 60             # seconds before trying again the links that failed
+GIVE_UP = 15                 # failures in a row on one IP address that end its retry
+SHARED = 20                  # links behind one IP address to judge it as a group
+MASS_FAILURE = 0.25          # share of failed links that makes a group inconclusive
 
 CLOSED_TITLE = re.compile(
-    r"acceso restricted|restricted access|access (denied|restricted)|forbidden|"
+    r"acceso restringido|restricted access|access (denied|restricted)|forbidden|"
     r"^\W*(log ?in|sign ?in|iniciar sesi[oó]n|anmeld\w*|connexion)\b|"
     r"\b(login|sign in) (required|page)\b|authorization required", re.I)
 LOGIN_PATH = re.compile(r"/(log-?in|sign-?in|auth)(\.\w+)?/?$", re.I)
@@ -100,6 +111,66 @@ def check(url):
         return "down", "", f"no answer ({type(cause).__name__})"
 
 
+def address(url):
+    """IP address of the link, or its host name if it cannot be resolved."""
+    host = ""
+    try:
+        host = urllib.parse.urlsplit(url).hostname or ""
+        return socket.gethostbyname(host)
+    except (OSError, ValueError):   # ValueError: malformed address or host name
+        return host
+
+
+def failed(result):
+    """No answer or access denied: what a blocked or broken network also looks like."""
+    status, code, _ = result
+    return (status == "down" and not code) or code == "403"
+
+
+def check_all(urls, ips, give_up=None):
+    """Check the links, with at most PER_IP at a time on each address and each host in series."""
+    by_ip = defaultdict(lambda: defaultdict(list))
+    for u in urls:
+        by_ip[ips[u]][urllib.parse.urlsplit(u).netloc.lower()].append(u)
+    lanes = []
+    for hosts in by_ip.values():
+        hosts = list(hosts.values())
+        in_a_row = [0]   # shared by the lanes of this address
+        lanes += [(sum(hosts[n::PER_IP], []), in_a_row) for n in range(min(PER_IP, len(hosts)))]
+    lanes.sort(key=lambda lane: -len(lane[0]))
+
+    def run(lane):
+        batch, in_a_row = lane
+        done = {}
+        for u in batch:
+            if give_up and in_a_row[0] >= give_up:
+                break
+            done[u] = check(u)
+            in_a_row[0] = in_a_row[0] + 1 if failed(done[u]) else 0
+        return done
+
+    results = {}
+    with cf.ThreadPoolExecutor(THREADS) as ex:
+        for done in ex.map(run, lanes):
+            results.update(done)
+    return results
+
+
+def inconclusive(results, ips):
+    """Failed links whose whole group fails: {url}. Groups are each shared address and the rest."""
+    size = Counter(ips[u] for u in results)
+    groups = defaultdict(list)
+    for u in results:
+        groups[ips[u] if size[ips[u]] >= SHARED else "the other servers"].append(u)
+    unknown = set()
+    for name, group in groups.items():
+        bad = [u for u in group if failed(results[u])]
+        if len(group) >= SHARED and len(bad) > len(group) * MASS_FAILURE:
+            print(f"Inconclusive: {len(bad)} of {len(group)} links fail on {name}")
+            unknown.update(bad)
+    return unknown
+
+
 def read_status():
     if not STATUS.exists():
         return {}
@@ -117,15 +188,15 @@ def main():
     if args.limit:
         urls = urls[:args.limit]
 
-    # Each server is queried in series, to avoid sending it many requests at once.
-    by_server = {}
-    for u in urls:
-        by_server.setdefault(urllib.parse.urlsplit(u).netloc.lower(), []).append(u)
-
-    results = {}
     with cf.ThreadPoolExecutor(THREADS) as ex:
-        for batch in ex.map(lambda urls: [(u, check(u)) for u in urls], by_server.values()):
-            results.update(batch)
+        ips = dict(zip(urls, ex.map(address, urls)))
+    results = check_all(urls, ips)
+    again = [u for u in urls if failed(results[u])]
+    if again:
+        print(f"{len(again)} links failed: trying again in {RETRY_PAUSE} s")
+        time.sleep(RETRY_PAUSE)
+        results.update(check_all(again, ips, give_up=GIVE_UP))
+    unknown = inconclusive(results, ips)
 
     counts = Counter(r[0] for r in results.values())
     print(f"{len(urls)} links: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
@@ -144,6 +215,11 @@ def main():
         for u in urls:
             status, code, reason = results[u]
             before = previous.get(u, {})
+            if u in unknown:
+                if before:
+                    w.writerow({k: before.get(k, "") for k in FIELDS})
+                    continue
+                status, reason = "doubtful", "server or network failure during the check"
             failures, since = 0, ""
             if status == "down":
                 if before.get("status") == "down":
