@@ -24,13 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Build data/receivers.json from the CSV
         run: python3 scripts/csv_to_json.py
-      - name: Prepare the site folder
-        run: |
-          mkdir -p _site/data
-          cp index.html _site/
-          cp -r assets _site/
-          cp data/receivers.json data/receivers.csv _site/data/
-          touch _site/.nojekyll
+      - name: Build the site folder (one page per language, sitemap)
+        run: python3 scripts/build_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

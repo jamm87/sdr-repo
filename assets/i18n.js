@@ -1,4 +1,5 @@
-/* Interface texts in six languages. The system language is used and can be changed in the header.
+/* Interface texts in six languages. Each language has its own page (/es/, /en/…); the root uses the
+   chosen or system language. scripts/build_site.py also reads TEXTS: keep it as plain strings.
    Country names come from the browser (Intl.DisplayNames). */
 (function () {
   "use strict";
@@ -432,8 +433,13 @@
   const LANGUAGES = Object.keys(TEXTS);
   const LANG_HTML = { es: "es", en: "en", fr: "fr", it: "it", zh: "zh-Hans", ja: "ja" };
 
-  // First the one chosen on the page; then the system language; if it is not one of the six, English.
+  // Set by scripts/build_site.py: data-lang on the language pages, data-root on every built page.
+  const page = document.documentElement.dataset;
+
+  // The language of the URL wins; at the root, the one chosen before, then the system language,
+  // and English if it is not one of the six.
   function choose() {
+    if (TEXTS[page.lang]) return page.lang;
     try { const g = localStorage.getItem("language"); if (TEXTS[g]) return g; } catch (e) { /* no storage */ }
     for (const l of navigator.languages || [navigator.language]) {
       const base = String(l || "").toLowerCase().split("-")[0];
@@ -485,7 +491,9 @@
       `<option value="${c}" lang="${LANG_HTML[c]}"${c === language ? " selected" : ""}>${TEXTS[c].language_name}</option>`).join("");
     selector.addEventListener("change", () => {
       try { localStorage.setItem("language", selector.value); } catch (e) { /* no storage */ }
-      location.reload();   // the filters stay in the URL
+      // The filters stay in the URL. Unbuilt (index.html served as it is) there are no language folders.
+      if (page.root) location.assign(page.root + selector.value + "/" + location.search);
+      else location.reload();
     });
   }
 

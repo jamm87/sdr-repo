@@ -469,8 +469,9 @@
   });
 
   /* ---------- Welcome ---------- */
-  // Only on the first visit; the footer opens it again. On phones it includes the large-screen notice,
-  // to avoid showing two messages. Without storage it does not open by itself: it would on every visit.
+  // Only on the first visit and on large screens; the footer opens it again. On phones it does not cover
+  // the page (search engines penalize that): the short large-screen notice is shown instead.
+  // Without storage it does not open by itself: it would on every visit.
   const welcome = $("welcome");
   let welcomeSeen = true;
   try { welcomeSeen = localStorage.getItem("welcome") === "1"; } catch (e) { /* no storage */ }
@@ -485,7 +486,8 @@
     } catch (e) { /* no storage */ }
   });
   $("show-welcome").addEventListener("click", () => welcome.showModal());
-  if (!welcomeSeen) welcome.showModal();
+  const smallScreen = isPhone || matchMedia("(max-width: 600px)").matches;
+  if (!welcomeSeen && !smallScreen) welcome.showModal();
   else if (isPhone && !noticeSeen) $("phone-notice").hidden = false;
 
   /* ---------- Receiver details ---------- */
@@ -606,7 +608,8 @@
   });
 
   /* ---------- Loading ---------- */
-  fetch("data/receivers.json")
+  // Language pages live one folder down: data-root leads back to the root of the site.
+  fetch((document.documentElement.dataset.root || "") + "data/receivers.json")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       receivers = data.map((r) => {

@@ -578,6 +578,10 @@ a:hover { text-decoration: underline; }
 }
 .footer a { color: var(--soft); text-decoration: underline; }
 .footer p { margin: 0; }
+.footer-langs { display: flex; flex-wrap: wrap; flex-basis: 100%; column-gap: 14px; }
+.footer-langs:empty { display: none; }
+.footer-langs a { display: inline-flex; align-items: center; min-height: 24px; }
+.footer-langs a[aria-current] { color: var(--text); text-decoration: none; }
 .footer-author { color: var(--soft); }
 
 /* Medium: full-width search box and three equal columns below */
@@ -699,6 +703,7 @@ a:hover { text-decoration: underline; }
   .multi-clear, .multi-done, .show-sheet { height: 36px; }
   .list col.c-show { width: 48px; }
   .frame button { height: 36px; }
+  .footer-langs a { min-width: 36px; min-height: 36px; }
 }
 
 /* No animations if the system asks for it */

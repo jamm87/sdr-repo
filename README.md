@@ -88,7 +88,8 @@ You need Python 3 and nothing else.
 git clone https://github.com/jamm87/sdr-repo.git
 cd sdr-repo
 python3 scripts/csv_to_json.py      # builds data/receivers.json
-python3 -m http.server 8000        # then open http://localhost:8000
+python3 scripts/build_site.py       # builds the published site in _site/
+python3 -m http.server 8000        # then open http://localhost:8000/_site/
 ```
 
 | Command | What it does |
@@ -101,7 +102,8 @@ python3 -m http.server 8000        # then open http://localhost:8000
 ## Project layout
 
 ```text
-index.html               The page
+index.html               The page (template of every language page)
+site.json                Base URL of the site and Search Console token
 assets/                  Styles, app, translations and logo
 data/receivers.csv      Receivers: the only data file edited by hand
 data/link_status.csv  Link status, generated

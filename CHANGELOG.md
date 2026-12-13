@@ -278,3 +278,15 @@ Live site: https://jamm87.github.io/sdr-repo/
 
 - Review of the Chinese and Japanese texts by a native speaker.
 - Open data issues are in `docs/DATA_REVIEW.md`.
+
+## 2026-12-13: SEO, first phase
+
+- **Request:** review competing directories and do the first SEO phase.
+- **Done:**
+  - One URL per language (`/es/`, `/en/`, `/fr/`, `/it/`, `/zh/`, `/ja/`), built by `scripts/build_site.py` from `index.html` and `assets/i18n.js`. The root still adapts to the visitor's language, without redirecting; shared links keep working.
+  - Canonical, reciprocal `hreflang` with `x-default`, `sitemap.xml`, Open Graph and Twitter cards with `assets/social.png` (source: `docs/images/social.html`) and JSON-LD.
+  - Base URL and Search Console token in `site.json`.
+  - Language links in the footer.
+  - The welcome dialog no longer opens by itself on phones and small screens, so it does not cover the page for visitors coming from a search.
+  - `robots.txt` is generated but has no effect while the site lives under a path of `github.io`.
+- Commit: SEO phase 1: a page per language, sitemap and social cards.

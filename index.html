@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online SDR receivers — map and links</title>
   <meta name="description" content="Map and list of public SDR receivers (WebSDR, KiwiSDR, OpenWebRX) around the world.">
+  <!-- seo -->
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -37,7 +38,7 @@
   <section class="filters" aria-label="Filters" data-i18n-attr="aria-label:filters_aria">
     <div class="row-search">
       <input id="f-text" type="search" placeholder="Search name, place…" aria-label="Search by name, place or link" data-i18n-attr="placeholder:search_ph,aria-label:search_aria">
-      <button id="show-filters" type="button" aria-expanded="false" aria-controls="filters-more">Filters</button>
+      <button id="show-filters" type="button" aria-expanded="false" aria-controls="filters-more" data-i18n="filters">Filters</button>
     </div>
     <div class="filters-more" id="filters-more">
       <div class="multi" data-field="country"></div>
@@ -99,6 +100,7 @@
   <footer class="footer" id="footer">
     <p class="footer-author">Made by <a href="https://github.com/jamm87" rel="noopener">@jamm87</a> · <a href="https://github.com/jamm87/sdr-repo" rel="noopener">source on GitHub</a></p>
     <p class="footer-data">Data: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> and <a href="http://websdr.org/" rel="noopener">websdr.org</a> · map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+    <nav class="footer-langs" aria-label="Language" data-i18n-attr="aria-label:language"><!-- languages --></nav>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
