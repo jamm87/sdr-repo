@@ -41,18 +41,16 @@ An SDR receiver is a radio connected to the internet that anyone can tune remote
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[rx-tx.info] --> C
-    B[websdr.org] --> C
-    C[("receptores.csv<br/>source of truth")] --> V{Validate data}
-    C --> K[Check links<br/>Mon and Thu]
+flowchart TD
+    A["rx-tx.info + websdr.org"] --> C[("receptores.csv<br/>source of truth")]
+    C --> V["Validate data<br/>on every change"]
+    C --> K["Check links<br/>Mondays and Thursdays"]
+    K --> I["Status report<br/>(GitHub issue)"]
     K --> S[("estado_enlaces.csv<br/>link status")]
-    K --> I[Status report<br/>GitHub issue]
-    C --> J[csv_a_json.py]
+    C --> J["csv_a_json.py"]
     S --> J
     J --> D[("receptores.json")]
-    D --> P[GitHub Pages]
-    P --> U((Visitor))
+    D --> P["GitHub Pages"]
 ```
 
 Everything starts from one CSV file. On every push to `main`, GitHub Actions joins it with the latest link status, generates the JSON and publishes the site.
@@ -60,16 +58,15 @@ Everything starts from one CSV file. On every push to `main`, GitHub Actions joi
 ### When a receiver is hidden
 
 ```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> ok
-    ok --> caido: no answer or error
-    caido --> ok: answers again
-    caido --> Hidden: 3 failed days<br/>and 14 days offline
-    ok --> Hidden: login or access denied
-    Hidden --> ok: answers again
-    ok --> dudoso: anti-bot, certificate<br/>or rate limit
-    dudoso --> ok: answers normally
+flowchart TD
+    A["Check the link"] --> B{"Does it answer?"}
+    B -- "Yes, normally" --> OK["ok: visible"]
+    B -- "Login or access denied" --> R["restringido: hidden at once"]
+    B -- "Anti-bot, certificate or rate limit" --> D["dudoso: visible"]
+    B -- "No answer or error" --> C["caido"]
+    C --> E{"3 failed days and<br/>14 days down?"}
+    E -- No --> V["Still visible"]
+    E -- Yes --> H["Hidden until it answers again"]
 ```
 
 | Status | Meaning | Hidden on the site? |
