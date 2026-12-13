@@ -278,6 +278,13 @@ Live site: https://jamm87.github.io/sdr-repo/
   - 8 px corners on cards, dialogs, buttons, fields and popups. Map dots and clusters stay round.
   - Scroll bars without arrow buttons or track: a thin thumb that stays clear of the corners.
 
+### «websdr.org only» checkbox removed
+- **Request:** comment on the design: not needed, the filters are enough.
+- **Done:**
+  - Removed the checkbox and its text in the six languages. Old links with `websdr=1` open without that filter.
+  - On medium screens the clear button moves next to the filters and saves a row; on phones it takes the full width.
+  - The details and the map popup still say whether a receiver is on websdr.org.
+
 ---
 
 ## Pending

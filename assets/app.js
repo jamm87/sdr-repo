@@ -263,7 +263,6 @@
       country: multis.country.values,
       type: multis.type.values,
       band: multis.band.values,
-      websdr: $("f-websdr").checked,
     };
   }
 
@@ -272,7 +271,6 @@
     if (f.type.size && !f.type.has(r.type)) return false;
     if (f.band.size && !(bandMode === "all"
       ? [...f.band].every((b) => r.bands.includes(b)) : r.bands.some((b) => f.band.has(b)))) return false;
-    if (f.websdr && !r.websdr_org) return false;
     if (f.text && !r._search.includes(f.text)) return false;
     return true;
   }
@@ -283,7 +281,6 @@
     if (f.text) p.set("text", $("f-text").value.trim());
     ["country", "type", "band"].forEach((k) => f[k].forEach((v) => p.append(k, v)));
     if (f.band.size > 1 && bandMode === "any") p.set("bands", "any");
-    if (f.websdr) p.set("websdr", "1");
     const q = p.toString();
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
@@ -298,15 +295,14 @@
     bandMode = p.get("bands") === "any" ? "any" : "all";
     document.querySelectorAll('input[name="mode-band"]').forEach((i) => { i.checked = i.value === bandMode; });
     multis.band.paint();
-    $("f-websdr").checked = p.get("websdr") === "1";
-    return [...p.keys()].length > 0;
+    return ["text", "country", "type", "band"].some((k) => p.get(k));
   }
 
   /* ---------- List ---------- */
   function apply() {
     if (!multis.country) return;   // the data has not arrived yet
     const f = readFilters();
-    const activeCount = f.country.size + f.type.size + f.band.size + (f.websdr ? 1 : 0);
+    const activeCount = f.country.size + f.type.size + f.band.size;
     $("show-filters").textContent = activeCount ? t("filters_n", { n: activeCount }) : t("filters");
     $("show-filters").classList.toggle("active", activeCount > 0);
     saveToUrl(f);
@@ -594,11 +590,9 @@
   /* ---------- Other controls ---------- */
   let timer;
   $("f-text").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(apply, 250); });
-  $("f-websdr").addEventListener("change", apply);
   $("f-clear").addEventListener("click", () => {
     $("f-text").value = "";
     Object.values(multis).forEach((m) => m.set([]));
-    $("f-websdr").checked = false;
     apply();
   });
   $("more").addEventListener("click", () => {
