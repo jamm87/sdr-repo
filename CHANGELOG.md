@@ -227,13 +227,34 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Request:** improve the repository on GitHub, all in English, with a fuller README, diagrams and description, and a license that allows free use but not copying the project to sell it.
 - **Done:**
   - New README with screenshots, features, diagrams, project layout and license summary.
-  - Changelog, documents, workflow names and automatic report in English. File, column and variable names stay in Spanish.
+  - Changelog, documents, workflow names and automatic report in English.
   - PolyForm Noncommercial License 1.0.0. The repository had no license before.
   - `CONTRIBUTING.md` and issue forms.
+
+### Code and data in English
+- **Request:** move everything to English.
+- **Done:**
+  - File, column and variable names, comments, link statuses, text keys and CSS classes. Entries above keep the names of their time.
+  - Only names change in the data: the 2,389 receivers are the same.
+  - URL parameters are now `text`, `country`, `type`, `band` and `bands=any`. Old links (`?pais=Spain&banda=HF`) still work.
+  - Saved preferences (language, view, welcome) move to their new names.
+  - The page loads in English before applying the visitor's language.
+
+| Before | Now |
+|---|---|
+| `data/receptores.csv`, `.json` | `data/receivers.csv`, `.json` |
+| `data/estado_enlaces.csv` | `data/link_status.csv` |
+| `scripts/csv_a_json.py` | `scripts/csv_to_json.py` |
+| `scripts/verificar_enlaces.py` | `scripts/check_links.py` |
+| `scripts/informe_enlaces.py` | `scripts/link_report.py` |
+| `scripts/validar_datos.py` | `scripts/validate_data.py` |
+| `scripts/generar_zonas.py`, `assets/zonas.js` | `scripts/build_timezones.py`, `assets/timezones.js` |
+| `verificar.yml`, `validar.yml` | `check-links.yml`, `validate-data.yml` |
+| `docs/REVISION_DATOS.md`, `PROMPT_CLAUDE_CODE.md` | `docs/DATA_REVIEW.md`, `docs/PROMPTS.md` |
 
 ---
 
 ## Pending
 
 - Review of the Chinese and Japanese texts by a native speaker.
-- Open data issues are in `docs/REVISION_DATOS.md`.
+- Open data issues are in `docs/DATA_REVIEW.md`.

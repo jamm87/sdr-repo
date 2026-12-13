@@ -6,11 +6,11 @@ Thanks for helping to keep the directory useful. The easiest way is to [open an 
 
 Use the **Add or fix a receiver** form. If you prefer a pull request:
 
-1. Edit only `data/receptores.csv`. The columns are explained in the [README](README.md#data-columns).
+1. Edit only `data/receivers.csv`. The columns are explained in the [README](README.md#data-columns).
 2. Change only the cells that need it, and don't reorder rows.
 3. Don't guess. If a country, location or band is unknown, leave it empty.
-4. Run `python3 scripts/validar_datos.py`. It must report 0 errors.
-5. Don't edit `data/estado_enlaces.csv` or `data/receptores.json`: they are generated.
+4. Run `python3 scripts/validate_data.py`. It must report 0 errors.
+5. Don't edit `data/link_status.csv` or `data/receivers.json`: they are generated.
 
 Only public receivers are listed. If you run one and want it removed, open an issue.
 

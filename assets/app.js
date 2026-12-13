@@ -1,663 +1,666 @@
-/* Mapa y listado de receptores SDR. Sin dependencias de build: Leaflet + MarkerCluster por CDN. */
+/* Map and list of SDR receivers. No build dependencies: Leaflet + MarkerCluster from a CDN. */
 (function () {
   "use strict";
 
-  const PAGINA = 200;          // filas de la lista que se pintan de golpe
-  const BANDAS = ["VLF", "LF", "MF", "HF", "VHF", "UHF", "SHF"];
+  const PAGE_SIZE = 200;          // list rows painted in one go
+  const BANDS = ["VLF", "LF", "MF", "HF", "VHF", "UHF", "SHF"];
   const $ = (id) => document.getElementById(id);
-  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const { t, locale } = window.SDR_I18N;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
-  // Solo enlaces http(s): el dato viene de terceros.
-  const enlaceSeguro = (u) => (/^https?:\/\//i.test(u) ? u : "#");
-  const NUEVA = `<span class="sr">${esc(t("nueva_pestana"))}</span>`;
-  const enlace = (r, texto, extra = "") =>
-    `<a href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener"${extra}>${esc(texto)}${NUEVA}</a>`;
+  // Only http(s) links: the data comes from third parties.
+  const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
+  const NEW_TAB = `<span class="sr">${esc(t("new_tab"))}</span>`;
+  const linkTo = (r, text, extra = "") =>
+    `<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener"${extra}>${esc(text)}${NEW_TAB}</a>`;
 
-  /* ---------- País del visitante (por zona horaria, sin permisos ni servicios externos) ---------- */
-  function paisDelVisitante() {
-    const paises = window.SDR_PAISES || {};
+  /* ---------- Visitor's country (from the time zone, no permissions or external services) ---------- */
+  function visitorCountry() {
+    const countries = window.SDR_COUNTRIES || {};
     let iso = "";
-    try { iso = (window.SDR_ZONAS || {})[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) { /* */ }
+    try { iso = (window.SDR_TIMEZONES || {})[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) { /* */ }
     if (!iso) {
-      const idioma = (navigator.languages || [navigator.language]).find((l) => /-[A-Z]{2}$/i.test(l || ""));
-      if (idioma) iso = idioma.slice(-2).toUpperCase();
+      const language = (navigator.languages || [navigator.language]).find((l) => /-[A-Z]{2}$/i.test(l || ""));
+      if (language) iso = language.slice(-2).toUpperCase();
     }
-    if (!iso || !paises[iso]) return null;
-    let nombre = paises[iso];
-    try { nombre = new Intl.DisplayNames([locale], { type: "region" }).of(iso) || nombre; } catch (e) { /* */ }
-    return { iso, csv: paises[iso], nombre };
+    if (!iso || !countries[iso]) return null;
+    let name = countries[iso];
+    try { name = new Intl.DisplayNames([locale], { type: "region" }).of(iso) || name; } catch (e) { /* */ }
+    return { iso, csv: countries[iso], name };
   }
-  const visitante = paisDelVisitante();
+  const visitor = visitorCountry();
 
-  // Los países del CSV van en inglés; en pantalla, en el idioma elegido (Spain -> España).
-  const isoDe = {};
-  Object.entries(window.SDR_PAISES || {}).forEach(([iso, n]) => { isoDe[n] = iso; });
-  let regiones = null;
-  try { regiones = new Intl.DisplayNames([locale], { type: "region" }); } catch (e) { /* navegador antiguo */ }
-  function nombrePais(csv) {
-    const iso = isoDe[csv];
-    if (!csv || !iso || !regiones) return csv || "";
-    try { const n = regiones.of(iso); return n && n !== iso ? n : csv; } catch (e) { return csv; }
+  // Countries are in English in the CSV; on screen, in the chosen language (Spain -> España).
+  const isoOf = {};
+  Object.entries(window.SDR_COUNTRIES || {}).forEach(([iso, n]) => { isoOf[n] = iso; });
+  let regions = null;
+  try { regions = new Intl.DisplayNames([locale], { type: "region" }); } catch (e) { /* old browser */ }
+  function countryNameOf(csv) {
+    const iso = isoOf[csv];
+    if (!csv || !iso || !regions) return csv || "";
+    try { const n = regions.of(iso); return n && n !== iso ? n : csv; } catch (e) { return csv; }
   }
 
-  /* ---------- Mapa ---------- */
-  const mapa = L.map("mapa", { worldCopyJump: true }).setView([30, 0], 2);
+  /* ---------- Map ---------- */
+  const map = L.map("map", { worldCopyJump: true }).setView([30, 0], 2);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(mapa);
-  const grupo = L.markerClusterGroup({
+  }).addTo(map);
+  const clusters = L.markerClusterGroup({
     chunkedLoading: true, maxClusterRadius: 45,
-    spiderLegPolylineOptions: { weight: 1.5, color: "#c2c2c2", opacity: 0.8 },   // visibles sobre el mapa oscuro
+    spiderLegPolylineOptions: { weight: 1.5, color: "#c2c2c2", opacity: 0.8 },   // visible on the dark map
   });
-  mapa.addLayer(grupo);
+  map.addLayer(clusters);
 
-  // Nombre accesible para los grupos de marcadores (Leaflet solo pinta el número).
-  function nombrarGrupos() {
-    $("mapa").querySelectorAll(".marker-cluster").forEach((el) => {
-      el.setAttribute("aria-label", t("grupo", { n: el.textContent.trim() }));
+  // Accessible name for marker clusters (Leaflet only paints the number).
+  function nameClusters() {
+    $("map").querySelectorAll(".marker-cluster").forEach((el) => {
+      el.setAttribute("aria-label", t("cluster", { n: el.textContent.trim() }));
     });
   }
-  mapa.on("moveend zoomend", () => setTimeout(nombrarGrupos, 300));
-  grupo.on("animationend", nombrarGrupos);
+  map.on("moveend zoomend", () => setTimeout(nameClusters, 300));
+  clusters.on("animationend", nameClusters);
 
-  const Leyenda = L.Control.extend({
+  const Legend = L.Control.extend({
     options: { position: "bottomleft" },
     onAdd() {
-      // En pantallas estrechas empieza plegada para no tapar marcadores.
-      const d = L.DomUtil.create("details", "leyenda");
+      // On narrow screens it starts folded, so it does not cover markers.
+      const d = L.DomUtil.create("details", "legend");
       d.open = !matchMedia("(max-width: 600px)").matches;
-      d.innerHTML = `<summary>${esc(t("leyenda"))}</summary><div>` + ["WebSDR", "KiwiSDR", "OpenWebRX"]
+      d.innerHTML = `<summary>${esc(t("legend"))}</summary><div>` + ["WebSDR", "KiwiSDR", "OpenWebRX"]
         .map((t) => `<span class="chip ${t}">${t}</span>`).join("") + "</div>";
       L.DomEvent.disableClickPropagation(d);
       return d;
     },
   });
-  mapa.addControl(new Leyenda());
+  map.addControl(new Legend());
 
-  let todos = [];
-  let visibles = [];
-  let pintadas = 0;
-  const marcadores = new Map(); // id -> marker
-  let origenFoco = null;        // botón que abrió un popup, para devolverle el foco
+  let receivers = [];
+  let shown = [];
+  let painted = 0;
+  const markers = new Map(); // id -> marker
+  let focusOrigin = null;        // button that opened a popup, to give it the focus back
 
-  function icono(tipo) {
-    const clase = ["WebSDR", "KiwiSDR", "OpenWebRX"].includes(tipo) ? tipo : "otro";
-    // El punto se ve de 14 px, pero la zona que se puede pulsar mide 28 px (WCAG 2.5.8: al menos 24).
-    return L.divIcon({ className: "marcador", html: `<span class="punto ${clase}"></span>`, iconSize: [28, 28] });
+  function iconFor(type) {
+    const kind = ["WebSDR", "KiwiSDR", "OpenWebRX"].includes(type) ? type : "other";
+    // The dot looks 14 px wide, but the clickable area is 28 px (WCAG 2.5.8: at least 24).
+    return L.divIcon({ className: "marker", html: `<span class="dot ${kind}"></span>`, iconSize: [28, 28] });
   }
 
-  // "0.000–30.000 MHz; 144.0–146.0 MHz" -> cobertura total y número de rangos.
-  function resumenFrecuencias(texto) {
-    const rangos = [...String(texto || "").matchAll(/(-?\d+(?:\.\d+)?)\s*[–-]\s*(-?\d+(?:\.\d+)?)/g)]
+  // "0.000–30.000 MHz; 144.0–146.0 MHz" -> total coverage and number of ranges.
+  function summarizeFrequencies(text) {
+    const ranges = [...String(text || "").matchAll(/(-?\d+(?:\.\d+)?)\s*[–-]\s*(-?\d+(?:\.\d+)?)/g)]
       .map((m) => [Math.max(0, parseFloat(m[1])), parseFloat(m[2])]);
-    if (!rangos.length) return "";
+    if (!ranges.length) return "";
     const fmt = (n) => (n >= 100 ? n.toFixed(0) : n >= 1 ? n.toFixed(1) : n.toFixed(3)).replace(/\.0+$/, "");
-    const min = Math.min(...rangos.map((r) => r[0])), max = Math.max(...rangos.map((r) => r[1]));
+    const min = Math.min(...ranges.map((r) => r[0])), max = Math.max(...ranges.map((r) => r[1]));
     const total = `${fmt(min)}–${fmt(max)} MHz`;
-    return rangos.length > 1 ? t("rangos", { r: total, n: rangos.length }) : total;
+    return ranges.length > 1 ? t("ranges", { r: total, n: ranges.length }) : total;
   }
 
   function popup(r) {
     return `<div class="popup">
-      <h2>${enlace(r, r.nombre || r.enlace)}</h2>
-      <p><span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span> ${esc(r.bandas.join(", "))}</p>
-      <p>${esc([r.localidad, r.paisNom].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
-      ${!r.frecuencias ? "" : r.frecuencias.split(";").length > 3
-        ? `<p>${esc(resumenFrecuencias(r.frecuencias))}</p>
-           <details><summary>${esc(t("ver_rangos"))}</summary><p class="frec">${esc(r.frecuencias)}</p></details>`
-        : `<p class="frec">${esc(r.frecuencias)}</p>`}
-      <p>${enlace(r, r.enlace)}</p>
-      ${r.websdr_org ? `<p>${esc(t("tambien_websdr"))}</p>` : ""}
-      <p><button type="button" class="ver-ficha" data-id="${r.id}">${esc(t("ver_ficha"))}</button></p>
+      <h2>${linkTo(r, r.name || r.url)}</h2>
+      <p><span class="chip ${esc(r.type)}">${esc(r.type || "?")}</span> ${esc(r.bands.join(", "))}</p>
+      <p>${esc([r.place, r.countryName].filter(Boolean).join(", "))}${r.locator ? " · " + esc(r.locator) : ""}</p>
+      ${!r.frequencies ? "" : r.frequencies.split(";").length > 3
+        ? `<p>${esc(summarizeFrequencies(r.frequencies))}</p>
+           <details><summary>${esc(t("show_ranges"))}</summary><p class="freq">${esc(r.frequencies)}</p></details>`
+        : `<p class="freq">${esc(r.frequencies)}</p>`}
+      <p>${linkTo(r, r.url)}</p>
+      ${r.websdr_org ? `<p>${esc(t("also_websdr"))}</p>` : ""}
+      <p><button type="button" class="show-sheet" data-id="${r.id}">${esc(t("show_details"))}</button></p>
     </div>`;
   }
 
-  /* Encuadra los receptores de un país, sin dejar que un territorio lejano
-     (Hawái, Canarias…) obligue a mostrar medio mundo. */
-  function encuadrarPais(...nombres) {
-    const puntos = todos.filter((r) => nombres.includes(r.pais) && marcadores.has(r.id)).map((r) => [r.lat, r.lon]);
-    if (!puntos.length) return false;
-    // Se quedan los puntos cercanos a la mediana: fuera Canarias para España, Hawái para EE. UU.
-    const mediana = (v) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
-    const centro = [mediana(puntos.map((p) => p[0])), mediana(puntos.map((p) => p[1]))];
-    const dist = puntos.map((p) => Math.hypot(p[0] - centro[0], (p[1] - centro[1]) * Math.cos(centro[0] * Math.PI / 180)));
-    const limite = Math.max(3 * mediana(dist), 4);
-    const cerca = puntos.filter((p, i) => dist[i] <= limite);
-    mapa.fitBounds(L.latLngBounds(cerca).pad(0.1), { maxZoom: 7, animate: !sinMovimiento.matches });
+  /* Frame the receivers of a country, without letting a distant territory
+     (Hawaii, Canary Islands…) force half the world into view. */
+  function frameCountry(...names) {
+    const points = receivers.filter((r) => names.includes(r.country) && markers.has(r.id)).map((r) => [r.lat, r.lon]);
+    if (!points.length) return false;
+    // Points near the median stay: no Canary Islands for Spain, no Hawaii for the US.
+    const median = (v) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
+    const center = [median(points.map((p) => p[0])), median(points.map((p) => p[1]))];
+    const dist = points.map((p) => Math.hypot(p[0] - center[0], (p[1] - center[1]) * Math.cos(center[0] * Math.PI / 180)));
+    const limit = Math.max(3 * median(dist), 4);
+    const near = points.filter((p, i) => dist[i] <= limit);
+    map.fitBounds(L.latLngBounds(near).pad(0.1), { maxZoom: 7, animate: !reducedMotion.matches });
     return true;
   }
 
-  if (visitante) {
-    const Encuadre = L.Control.extend({
+  if (visitor) {
+    const Framing = L.Control.extend({
       options: { position: "topright" },
       onAdd() {
-        const d = L.DomUtil.create("div", "leaflet-bar encuadre");
-        d.innerHTML = `<button type="button" data-encuadre="pais">${esc(visitante.nombre)}</button>` +
-          `<button type="button" data-encuadre="mundo">${esc(t("mundo"))}</button>`;
+        const d = L.DomUtil.create("div", "leaflet-bar frame");
+        d.innerHTML = `<button type="button" data-frame="country">${esc(visitor.name)}</button>` +
+          `<button type="button" data-frame="world">${esc(t("world"))}</button>`;
         L.DomEvent.disableClickPropagation(d);
         d.addEventListener("click", (e) => {
           const b = e.target.closest("button");
           if (!b) return;
-          if (b.dataset.encuadre === "pais") encuadrarPais(visitante.csv);
-          else mapa.setView([30, 0], 2, { animate: !sinMovimiento.matches });
+          if (b.dataset.frame === "country") frameCountry(visitor.csv);
+          else map.setView([30, 0], 2, { animate: !reducedMotion.matches });
         });
         return d;
       },
     });
-    mapa.addControl(new Encuadre());
+    map.addControl(new Framing());
   }
 
-  /* ---------- Filtros de selección múltiple ---------- */
-  const multis = {};   // campo -> { valores: Set, ... }
-  let modoBanda = "todas";   // "todas": el receptor tiene todas las bandas elegidas; "alguna": al menos una
+  /* ---------- Multiple-choice filters ---------- */
+  const multis = {};   // field -> { values: Set, ... }
+  let bandMode = "all";   // "all": the receiver has every selected band; "any": at least one
 
-  function crearMulti(nodo, opciones, extra = "") {
-    const campo = nodo.dataset.campo;
-    const nombre = t(campo + "_nombre"), textoTodos = t(campo + "_todos");
-    const buscar = campo === "pais" ? t("pais_buscar") : "";
-    const id = "m-" + campo;
-    nodo.innerHTML = `
-      <button type="button" class="multi-boton" aria-expanded="false" aria-controls="${id}">
-        <span class="sr">${esc(nombre)}: </span><span class="multi-texto">${esc(textoTodos)}</span>
+  function createMulti(node, options, extra = "") {
+    const field = node.dataset.field;
+    const name = t(field + "_name"), allText = t(field + "_all");
+    const search = field === "country" ? t("country_search") : "";
+    const id = "m-" + field;
+    node.innerHTML = `
+      <button type="button" class="multi-button" aria-expanded="false" aria-controls="${id}">
+        <span class="sr">${esc(name)}: </span><span class="multi-text">${esc(allText)}</span>
       </button>
-      <div class="multi-panel" id="${id}" role="group" aria-label="${esc(nombre)}" hidden>
-        ${buscar ? `<input type="search" class="multi-buscar" placeholder="${esc(buscar)}…" aria-label="${esc(buscar)}">` : ""}
-        <div class="multi-opciones">
-          ${opciones.map(([v, etiqueta, n]) => `<label class="multi-op"><input type="checkbox" value="${esc(v)}" data-etiqueta="${esc(etiqueta)}">
-            <span>${esc(etiqueta)}</span><span class="multi-n">${n}</span></label>`).join("")}
+      <div class="multi-panel" id="${id}" role="group" aria-label="${esc(name)}" hidden>
+        ${search ? `<input type="search" class="multi-search" placeholder="${esc(search)}…" aria-label="${esc(search)}">` : ""}
+        <div class="multi-options">
+          ${options.map(([v, label, n]) => `<label class="multi-op"><input type="checkbox" value="${esc(v)}" data-label="${esc(label)}">
+            <span>${esc(label)}</span><span class="multi-n">${n}</span></label>`).join("")}
         </div>
-        <p class="multi-vacio" hidden>${esc(t("sin_resultados"))}</p>${extra}
-        <div class="multi-pie"><button type="button" class="multi-quitar">${esc(t("quitar"))}</button><button type="button" class="multi-listo">${esc(t("listo"))}</button></div>
+        <p class="multi-empty" hidden>${esc(t("no_results"))}</p>${extra}
+        <div class="multi-footer"><button type="button" class="multi-clear">${esc(t("clear_selection"))}</button><button type="button" class="multi-done">${esc(t("done"))}</button></div>
       </div>`;
-    const boton = nodo.querySelector(".multi-boton");
-    const panel = nodo.querySelector(".multi-panel");
-    const casillas = [...nodo.querySelectorAll(".multi-op input")];
-    const caja = nodo.querySelector(".multi-buscar");
-    const lista = nodo.querySelector(".multi-opciones");
-    const etiquetas = casillas.map((c) => c.parentElement);   // orden original
-    const m = { valores: new Set(), nodo, boton, panel, casillas };
-    // En bandas, con «todas» se lee «HF + VHF»; con «alguna», «HF / VHF».
-    const resumen = (marcadas) => {
-      if (marcadas.length === 1) return marcadas[0].dataset.etiqueta;
-      if (campo === "banda" && marcadas.length <= 3) return marcadas.map((c) => c.value).join(modoBanda === "todas" ? " + " : " / ");
-      return t(campo + "_varios", { n: marcadas.length });
+    const button = node.querySelector(".multi-button");
+    const panel = node.querySelector(".multi-panel");
+    const boxes = [...node.querySelectorAll(".multi-op input")];
+    const searchBox = node.querySelector(".multi-search");
+    const list = node.querySelector(".multi-options");
+    const labels = boxes.map((c) => c.parentElement);   // original order
+    const m = { values: new Set(), node, button, panel, boxes };
+    // For bands, "all" reads "HF + VHF"; "any", "HF / VHF".
+    const summary = (checkedBoxes) => {
+      if (checkedBoxes.length === 1) return checkedBoxes[0].dataset.label;
+      if (field === "band" && checkedBoxes.length <= 3) return checkedBoxes.map((c) => c.value).join(bandMode === "all" ? " + " : " / ");
+      return t(field + "_many", { n: checkedBoxes.length });
     };
 
-    m.pintar = () => {
-      const marcadas = casillas.filter((c) => c.checked);
-      m.valores = new Set(marcadas.map((c) => c.value));
-      nodo.querySelector(".multi-texto").textContent =
-        !marcadas.length ? textoTodos : resumen(marcadas);
-      boton.classList.toggle("activo", marcadas.length > 0);
+    m.paint = () => {
+      const checkedBoxes = boxes.filter((c) => c.checked);
+      m.values = new Set(checkedBoxes.map((c) => c.value));
+      node.querySelector(".multi-text").textContent =
+        !checkedBoxes.length ? allText : summary(checkedBoxes);
+      button.classList.toggle("active", checkedBoxes.length > 0);
     };
-    // Recuento de cada opción con los demás filtros aplicados; las que se quedan a 0, atenuadas.
-    m.cuentas = (c) => casillas.forEach((cb) => {
+    // Count for each option with the other filters applied; those left at 0 are dimmed.
+    m.setCounts = (c) => boxes.forEach((cb) => {
       const n = c.get(cb.value) || 0;
       cb.parentElement.querySelector(".multi-n").textContent = n;
-      cb.parentElement.classList.toggle("cero", !n);
+      cb.parentElement.classList.toggle("zero", !n);
     });
-    m.poner = (vals) => { casillas.forEach((c) => { c.checked = vals.includes(c.value); }); m.pintar(); };
-    m.abrir = (abrir) => {
-      if (abrir) {
-        Object.values(multis).forEach((o) => o !== m && o.abrir(false));
-        // Las marcadas, arriba; el resto en su orden.
-        etiquetas.filter((l) => l.firstChild.checked).concat(etiquetas.filter((l) => !l.firstChild.checked))
-          .forEach((l) => lista.appendChild(l));
-        lista.scrollTop = 0;
+    m.set = (vals) => { boxes.forEach((c) => { c.checked = vals.includes(c.value); }); m.paint(); };
+    m.open = (open) => {
+      if (open) {
+        Object.values(multis).forEach((o) => o !== m && o.open(false));
+        // Checked ones on top; the rest in their order.
+        labels.filter((l) => l.firstChild.checked).concat(labels.filter((l) => !l.firstChild.checked))
+          .forEach((l) => list.appendChild(l));
+        list.scrollTop = 0;
       }
-      panel.hidden = !abrir;
-      boton.setAttribute("aria-expanded", String(abrir));
-      // En pantallas táctiles no se enfoca el buscador: abriría el teclado.
-      if (abrir) ((tactil.matches ? null : caja) || casillas.find((c) => c.checked) || casillas[0])?.focus();
+      panel.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      // On touch screens the search box is not focused: it would open the keyboard.
+      if (open) ((touch.matches ? null : searchBox) || boxes.find((c) => c.checked) || boxes[0])?.focus();
     };
 
-    boton.addEventListener("click", () => m.abrir(panel.hidden));
+    button.addEventListener("click", () => m.open(panel.hidden));
     panel.addEventListener("change", (e) => {
-      if (e.target.name === "modo-banda") { modoBanda = e.target.value; m.pintar(); aplicar(); return; }
+      if (e.target.name === "mode-band") { bandMode = e.target.value; m.paint(); apply(); return; }
       if (e.target.type !== "checkbox") return;
-      m.pintar();
-      aplicar();
-      // Al elegir países, el mapa va a ellos.
-      if (campo === "pais" && m.valores.size) encuadrarPais(...m.valores);
+      m.paint();
+      apply();
+      // When countries are chosen, the map goes to them.
+      if (field === "country" && m.values.size) frameCountry(...m.values);
     });
-    nodo.querySelector(".multi-quitar").addEventListener("click", () => { m.poner([]); aplicar(); (caja || casillas[0]).focus(); });
-    nodo.querySelector(".multi-listo").addEventListener("click", () => { m.abrir(false); boton.focus(); });
-    if (caja) {
-      caja.addEventListener("input", () => {
-        const q = caja.value.trim().toLowerCase();
-        let hay = 0;
-        casillas.forEach((c) => {
-          const ve = !q || c.value.toLowerCase().includes(q) || c.dataset.etiqueta.toLowerCase().includes(q);
-          c.parentElement.hidden = !ve; hay += ve;
+    node.querySelector(".multi-clear").addEventListener("click", () => { m.set([]); apply(); (searchBox || boxes[0]).focus(); });
+    node.querySelector(".multi-done").addEventListener("click", () => { m.open(false); button.focus(); });
+    if (searchBox) {
+      searchBox.addEventListener("input", () => {
+        const q = searchBox.value.trim().toLowerCase();
+        let found = 0;
+        boxes.forEach((c) => {
+          const matches = !q || c.value.toLowerCase().includes(q) || c.dataset.label.toLowerCase().includes(q);
+          c.parentElement.hidden = !matches; found += matches;
         });
-        nodo.querySelector(".multi-vacio").hidden = hay > 0;
+        node.querySelector(".multi-empty").hidden = found > 0;
       });
     }
-    // Teclado: Escape cierra y devuelve el foco; flechas recorren las opciones visibles.
-    nodo.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); m.abrir(false); boton.focus(); return; }
+    // Keyboard: Escape closes and returns the focus; arrows move through the visible options.
+    node.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); m.open(false); button.focus(); return; }
       if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.target.type === "radio") return;
-      if (panel.hidden) { if (e.target === boton && e.key === "ArrowDown") { e.preventDefault(); m.abrir(true); } return; }
-      const vis = casillas.filter((c) => !c.parentElement.hidden);
+      if (panel.hidden) { if (e.target === button && e.key === "ArrowDown") { e.preventDefault(); m.open(true); } return; }
+      const vis = boxes.filter((c) => !c.parentElement.hidden);
       if (!vis.length) return;
       e.preventDefault();
       const i = vis.indexOf(document.activeElement);
       const j = e.key === "ArrowDown" ? Math.min(i + 1, vis.length - 1) : (i <= 0 ? -1 : i - 1);
-      (j < 0 ? (caja || vis[0]) : vis[j]).focus();
+      (j < 0 ? (searchBox || vis[0]) : vis[j]).focus();
     });
-    nodo.addEventListener("focusout", (e) => { if (!nodo.contains(e.relatedTarget) && e.relatedTarget) m.abrir(false); });
-    multis[campo] = m;
+    node.addEventListener("focusout", (e) => { if (!node.contains(e.relatedTarget) && e.relatedTarget) m.open(false); });
+    multis[field] = m;
   }
   document.addEventListener("click", (e) => {
-    Object.values(multis).forEach((m) => { if (!m.nodo.contains(e.target)) m.abrir(false); });
+    Object.values(multis).forEach((m) => { if (!m.node.contains(e.target)) m.open(false); });
   });
 
-  function leerFiltros() {
+  function readFilters() {
     return {
-      texto: $("f-texto").value.trim().toLowerCase(),
-      pais: multis.pais.valores,
-      tipo: multis.tipo.valores,
-      banda: multis.banda.valores,
+      text: $("f-text").value.trim().toLowerCase(),
+      country: multis.country.values,
+      type: multis.type.values,
+      band: multis.band.values,
       websdr: $("f-websdr").checked,
     };
   }
 
-  function pasa(r, f) {
-    if (f.pais.size && !f.pais.has(r.pais)) return false;
-    if (f.tipo.size && !f.tipo.has(r.tipo)) return false;
-    if (f.banda.size && !(modoBanda === "todas"
-      ? [...f.banda].every((b) => r.bandas.includes(b)) : r.bandas.some((b) => f.banda.has(b)))) return false;
+  function passes(r, f) {
+    if (f.country.size && !f.country.has(r.country)) return false;
+    if (f.type.size && !f.type.has(r.type)) return false;
+    if (f.band.size && !(bandMode === "all"
+      ? [...f.band].every((b) => r.bands.includes(b)) : r.bands.some((b) => f.band.has(b)))) return false;
     if (f.websdr && !r.websdr_org) return false;
-    if (f.texto && !r._busqueda.includes(f.texto)) return false;
+    if (f.text && !r._search.includes(f.text)) return false;
     return true;
   }
 
-  // Varios valores = el parámetro repetido (?pais=Spain&pais=France): hay países con coma.
-  function guardarEnUrl(f) {
+  // Several values = the parameter repeated (?country=Spain&country=France): some countries contain a comma.
+  function saveToUrl(f) {
     const p = new URLSearchParams();
-    if (f.texto) p.set("texto", $("f-texto").value.trim());
-    ["pais", "tipo", "banda"].forEach((k) => f[k].forEach((v) => p.append(k, v)));
-    if (f.banda.size > 1 && modoBanda === "alguna") p.set("bandas", "alguna");
+    if (f.text) p.set("text", $("f-text").value.trim());
+    ["country", "type", "band"].forEach((k) => f[k].forEach((v) => p.append(k, v)));
+    if (f.band.size > 1 && bandMode === "any") p.set("bands", "any");
     if (f.websdr) p.set("websdr", "1");
     const q = p.toString();
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
 
-  function leerDeUrl() {
-    const p = new URLSearchParams(location.search);
-    $("f-texto").value = p.get("texto") || "";
-    ["pais", "tipo", "banda"].forEach((k) => multis[k].poner(p.getAll(k)));
-    modoBanda = p.get("bandas") === "alguna" ? "alguna" : "todas";
-    document.querySelectorAll('input[name="modo-banda"]').forEach((i) => { i.checked = i.value === modoBanda; });
-    multis.banda.pintar();
+  function readFromUrl() {
+    // Links shared before the parameters were renamed to English still work.
+    const OLD = { texto: "text", pais: "country", tipo: "type", banda: "band", bandas: "bands" };
+    const p = new URLSearchParams();
+    new URLSearchParams(location.search).forEach((v, k) => p.append(OLD[k] || k, k === "bandas" && v === "alguna" ? "any" : v));
+    $("f-text").value = p.get("text") || "";
+    ["country", "type", "band"].forEach((k) => multis[k].set(p.getAll(k)));
+    bandMode = p.get("bands") === "any" ? "any" : "all";
+    document.querySelectorAll('input[name="mode-band"]').forEach((i) => { i.checked = i.value === bandMode; });
+    multis.band.paint();
     $("f-websdr").checked = p.get("websdr") === "1";
     return [...p.keys()].length > 0;
   }
 
-  /* ---------- Lista ---------- */
-  function aplicar() {
-    if (!multis.pais) return;   // los datos aún no han llegado
-    const f = leerFiltros();
-    const activos = f.pais.size + f.tipo.size + f.banda.size + (f.websdr ? 1 : 0);
-    $("ver-filtros").textContent = activos ? t("filtros_n", { n: activos }) : t("filtros");
-    $("ver-filtros").classList.toggle("activo", activos > 0);
-    guardarEnUrl(f);
-    visibles = todos.filter((r) => pasa(r, f));
-    // Recuentos de cada filtro según los demás (el propio no cuenta: si no, todo lo no marcado saldría a 0).
-    ["pais", "tipo", "banda"].forEach((campo) => {
-      const sinEste = { ...f, [campo]: new Set() };
+  /* ---------- List ---------- */
+  function apply() {
+    if (!multis.country) return;   // the data has not arrived yet
+    const f = readFilters();
+    const activeCount = f.country.size + f.type.size + f.band.size + (f.websdr ? 1 : 0);
+    $("show-filters").textContent = activeCount ? t("filters_n", { n: activeCount }) : t("filters");
+    $("show-filters").classList.toggle("active", activeCount > 0);
+    saveToUrl(f);
+    shown = receivers.filter((r) => passes(r, f));
+    // Counts of each filter follow the others (its own does not count: everything unchecked would show 0).
+    ["country", "type", "band"].forEach((field) => {
+      const withoutThis = { ...f, [field]: new Set() };
       const c = new Map();
-      todos.forEach((r) => {
-        if (!pasa(r, sinEste)) return;
-        (campo === "banda" ? r.bandas : [r[campo]]).forEach((v) => v && c.set(v, (c.get(v) || 0) + 1));
+      receivers.forEach((r) => {
+        if (!passes(r, withoutThis)) return;
+        (field === "band" ? r.bands : [r[field]]).forEach((v) => v && c.set(v, (c.get(v) || 0) + 1));
       });
-      multis[campo].cuentas(c);
+      multis[field].setCounts(c);
     });
 
-    grupo.clearLayers();
-    grupo.addLayers(visibles.filter((r) => marcadores.has(r.id)).map((r) => marcadores.get(r.id)));
-    setTimeout(nombrarGrupos, 300);
+    clusters.clearLayers();
+    clusters.addLayers(shown.filter((r) => markers.has(r.id)).map((r) => markers.get(r.id)));
+    setTimeout(nameClusters, 300);
 
-    const sinCoord = visibles.filter((r) => !marcadores.has(r.id)).length;
-    $("contador").textContent =
-      t("contador", { v: visibles.length.toLocaleString(locale), t: todos.length.toLocaleString(locale) }) +
-      (sinCoord ? t("sin_ubicacion", { n: sinCoord }) : "");
+    const unlocated = shown.filter((r) => !markers.has(r.id)).length;
+    $("counter").textContent =
+      t("counter", { v: shown.length.toLocaleString(locale), t: receivers.length.toLocaleString(locale) }) +
+      (unlocated ? t("without_location", { n: unlocated }) : "");
 
-    $("tabla").innerHTML = "";
-    pintadas = 0;
-    pintarMas();
+    $("rows").innerHTML = "";
+    painted = 0;
+    paintMore();
   }
 
-  function pintarMas() {
-    const trozo = visibles.slice(pintadas, pintadas + PAGINA);
-    const html = trozo.map((r) => `<tr data-id="${r.id}">
-      <td title="${esc(r.nombre || r.enlace)}"><button type="button" class="abrir-ficha">${esc(r.nombre || r.enlace)}</button></td>
-      <td title="${esc(r.paisNom)}">${esc(r.paisNom)}</td>
-      <td title="${esc(r.localidad)}">${esc(r.localidad)}</td>
-      <td><span class="chip ${esc(r.tipo)}" title="${esc(r.tipo)}"><span class="chip-txt">${esc(r.tipo || "?")}</span></span></td>
-      <td title="${esc(r.bandas.join(", "))}">${esc(r.bandas.join(", "))}</td>
-      <td class="ver">${marcadores.has(r.id)
-        ? `<button type="button" class="ver-mapa" aria-label="${esc(t("ver_en_mapa", { x: r.nombre || r.enlace }))}" title="${esc(t("th_ver"))}"></button>`
-        : `<span class="sr">${esc(t("sin_ubic"))}</span>`}</td>
+  function paintMore() {
+    const chunk = shown.slice(painted, painted + PAGE_SIZE);
+    const html = chunk.map((r) => `<tr data-id="${r.id}">
+      <td title="${esc(r.name || r.url)}"><button type="button" class="open-sheet">${esc(r.name || r.url)}</button></td>
+      <td title="${esc(r.countryName)}">${esc(r.countryName)}</td>
+      <td title="${esc(r.place)}">${esc(r.place)}</td>
+      <td><span class="chip ${esc(r.type)}" title="${esc(r.type)}"><span class="chip-txt">${esc(r.type || "?")}</span></span></td>
+      <td title="${esc(r.bands.join(", "))}">${esc(r.bands.join(", "))}</td>
+      <td class="show">${markers.has(r.id)
+        ? `<button type="button" class="show-map" aria-label="${esc(t("show_on_map", { x: r.name || r.url }))}" title="${esc(t("th_show"))}"></button>`
+        : `<span class="sr">${esc(t("no_location"))}</span>`}</td>
     </tr>`).join("");
-    $("tabla").insertAdjacentHTML("beforeend", html);
-    pintadas += trozo.length;
-    $("mas").hidden = pintadas >= visibles.length;
+    $("rows").insertAdjacentHTML("beforeend", html);
+    painted += chunk.length;
+    $("more").hidden = painted >= shown.length;
   }
 
-  function verEnMapa(id, desdeTeclado) {
-    const m = marcadores.get(id);
+  function showOnMap(id, fromKeyboard) {
+    const m = markers.get(id);
     if (!m) return;
-    if (document.body.dataset.vista === "lista") ponerVista("mapa");
-    else if (document.body.dataset.vista === "mixta") {
-      $("mapa").scrollIntoView({ block: "center", behavior: sinMovimiento.matches ? "auto" : "smooth" });
+    if (document.body.dataset.view === "list") setView("map");
+    else if (document.body.dataset.view === "both") {
+      $("map").scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
     }
-    const abrir = () => {
+    const open = () => {
       m.openPopup();
-      if (desdeTeclado) m.getPopup().getElement()?.querySelector("a")?.focus();
+      if (fromKeyboard) m.getPopup().getElement()?.querySelector("a")?.focus();
     };
-    grupo.zoomToShowLayer(m, () => {
-      // Un receptor suelto no se agrupa y el mapa no se acercaría: se acerca a mano.
-      if (mapa.getZoom() >= 6) { abrir(); return; }
-      mapa.once("moveend", abrir);
-      mapa.setView(m.getLatLng(), 8, { animate: !sinMovimiento.matches });
+    clusters.zoomToShowLayer(m, () => {
+      // A lone receiver is not clustered and the map would not zoom in: do it by hand.
+      if (map.getZoom() >= 6) { open(); return; }
+      map.once("moveend", open);
+      map.setView(m.getLatLng(), 8, { animate: !reducedMotion.matches });
     });
   }
 
-  // Pulsar una fila abre su ficha; el icono de la derecha lleva al receptor en el mapa grande.
-  $("tabla").addEventListener("click", (e) => {
+  // Pressing a row opens its details; the icon on the right goes to the receiver on the large map.
+  $("rows").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-id]");
     if (!tr) return;
     const id = Number(tr.dataset.id);
-    const boton = e.target.closest(".ver-mapa");
-    if (boton) {
-      origenFoco = boton;
-      // e.detail === 0: pulsado con teclado (Intro o espacio).
-      verEnMapa(id, e.detail === 0);
+    const button = e.target.closest(".show-map");
+    if (button) {
+      focusOrigin = button;
+      // e.detail === 0: pressed with the keyboard (Enter or space).
+      showOnMap(id, e.detail === 0);
       return;
     }
-    abrirFicha(id, tr.querySelector(".abrir-ficha"));
+    openSheet(id, tr.querySelector(".open-sheet"));
   });
-  $("mapa").addEventListener("click", (e) => {
-    const b = e.target.closest(".ver-ficha");
-    if (b) { mapa.closePopup(); abrirFicha(Number(b.dataset.id), null); }
+  $("map").addEventListener("click", (e) => {
+    const b = e.target.closest(".show-sheet");
+    if (b) { map.closePopup(); openSheet(Number(b.dataset.id), null); }
   });
-  function marcarFila(id) {
-    document.querySelectorAll("#tabla tr.activa").forEach((tr) => { tr.classList.remove("activa"); tr.removeAttribute("aria-current"); });
-    const tr = id != null && document.querySelector(`#tabla tr[data-id="${id}"]`);
-    if (tr) { tr.classList.add("activa"); tr.setAttribute("aria-current", "true"); }
+  function markRow(id) {
+    document.querySelectorAll("#rows tr.current").forEach((tr) => { tr.classList.remove("current"); tr.removeAttribute("aria-current"); });
+    const tr = id != null && document.querySelector(`#rows tr[data-id="${id}"]`);
+    if (tr) { tr.classList.add("current"); tr.setAttribute("aria-current", "true"); }
   }
-  mapa.on("popupopen", (e) => marcarFila(e.popup._source?.options.idReceptor));
-  mapa.on("popupclose", () => {
-    marcarFila(null);
-    if (origenFoco && document.body.contains(origenFoco) &&
-        (!document.activeElement || document.activeElement === document.body || $("mapa").contains(document.activeElement))) {
-      origenFoco.focus();
+  map.on("popupopen", (e) => markRow(e.popup._source?.options.receiverId));
+  map.on("popupclose", () => {
+    markRow(null);
+    if (focusOrigin && document.body.contains(focusOrigin) &&
+        (!document.activeElement || document.activeElement === document.body || $("map").contains(document.activeElement))) {
+      focusOrigin.focus();
     }
-    origenFoco = null;
+    focusOrigin = null;
   });
 
-  /* ---------- Vistas en pantallas estrechas ---------- */
-  // Mapa y lista (mapa encuadrado; un dedo desplaza la página y dos mueven el mapa), solo mapa o solo lista.
-  const estrecha = matchMedia("(max-width: 900px)");
-  const tactil = matchMedia("(pointer: coarse)");
-  const aviso = document.createElement("div");
-  aviso.className = "aviso-mapa";
-  aviso.setAttribute("aria-hidden", "true");
-  aviso.textContent = t("dos_dedos");
-  $("mapa").appendChild(aviso);
-  let vista = "mixta";
-  try { vista = localStorage.getItem("vista") || vista; } catch (e) { /* sin almacenamiento */ }
+  /* ---------- Views on narrow screens ---------- */
+  // Map and list (framed map; one finger scrolls the page and two move the map), map only or list only.
+  const narrow = matchMedia("(max-width: 900px)");
+  const touch = matchMedia("(pointer: coarse)");
+  const hint = document.createElement("div");
+  hint.className = "hint-map";
+  hint.setAttribute("aria-hidden", "true");
+  hint.textContent = t("two_fingers");
+  $("map").appendChild(hint);
+  let view = "both";
+  try { view = localStorage.getItem("view") || view; } catch (e) { /* no storage */ }
 
-  function ponerVista(v) {
-    if (!["mixta", "mapa", "lista"].includes(v)) v = "mixta";
-    vista = v;
-    try { localStorage.setItem("vista", v); } catch (e) { /* sin almacenamiento */ }
-    document.body.dataset.vista = estrecha.matches ? v : "";
-    document.querySelectorAll(".vistas button").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
-    if (estrecha.matches && v === "mixta" && tactil.matches) mapa.dragging.disable(); else mapa.dragging.enable();
-    mapa.invalidateSize();
+  function setView(v) {
+    if (!["both", "map", "list"].includes(v)) v = "both";
+    view = v;
+    try { localStorage.setItem("view", v); } catch (e) { /* no storage */ }
+    document.body.dataset.view = narrow.matches ? v : "";
+    document.querySelectorAll(".views button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+    if (narrow.matches && v === "both" && touch.matches) map.dragging.disable(); else map.dragging.enable();
+    map.invalidateSize();
   }
-  document.querySelector(".vistas").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-vista]");
-    if (b) { ponerVista(b.dataset.vista); window.scrollTo({ top: 0 }); }
+  document.querySelector(".views").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-view]");
+    if (b) { setView(b.dataset.view); window.scrollTo({ top: 0 }); }
   });
-  // En pantallas estrechas los filtros se pliegan tras el botón «Filtros (n)»; el buscador queda a la vista.
-  let filtrosAbiertos = false;
-  function pintarFiltros() {
-    const plegable = estrecha.matches;
-    $("filtros-mas").hidden = plegable && !filtrosAbiertos;
-    $("ver-filtros").setAttribute("aria-expanded", String(!plegable || filtrosAbiertos));
+  // On narrow screens the filters fold behind the "Filters (n)" button; the search box stays in view.
+  let filtersOpen = false;
+  function paintFilters() {
+    const foldable = narrow.matches;
+    $("filters-more").hidden = foldable && !filtersOpen;
+    $("show-filters").setAttribute("aria-expanded", String(!foldable || filtersOpen));
   }
-  $("ver-filtros").addEventListener("click", () => {
-    filtrosAbiertos = !filtrosAbiertos;
-    pintarFiltros();
-    if (filtrosAbiertos) document.querySelector(".multi-boton")?.focus();
+  $("show-filters").addEventListener("click", () => {
+    filtersOpen = !filtersOpen;
+    paintFilters();
+    if (filtersOpen) document.querySelector(".multi-button")?.focus();
   });
 
-  estrecha.addEventListener("change", () => { ponerVista(vista); pintarFiltros(); });
-  ponerVista(vista);
-  pintarFiltros();
+  narrow.addEventListener("change", () => { setView(view); paintFilters(); });
+  setView(view);
+  paintFilters();
 
-  let ocultarAviso;
-  $("mapa").addEventListener("touchmove", (e) => {
-    if (mapa.dragging.enabled() || e.touches.length !== 1) return;
-    aviso.classList.add("visible");
-    clearTimeout(ocultarAviso);
-    ocultarAviso = setTimeout(() => aviso.classList.remove("visible"), 1200);
+  let hideHint;
+  $("map").addEventListener("touchmove", (e) => {
+    if (map.dragging.enabled() || e.touches.length !== 1) return;
+    hint.classList.add("visible");
+    clearTimeout(hideHint);
+    hideHint = setTimeout(() => hint.classList.remove("visible"), 1200);
   }, { passive: true });
 
-  /* ---------- Aviso para teléfonos ---------- */
-  const esTelefono = (navigator.userAgentData && navigator.userAgentData.mobile) ||
+  /* ---------- Notice for phones ---------- */
+  const isPhone = (navigator.userAgentData && navigator.userAgentData.mobile) ||
     /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent) ||
     matchMedia("(pointer: coarse) and (max-width: 600px)").matches;
-  let avisoVisto = false;
-  try { avisoVisto = localStorage.getItem("aviso-movil") === "1"; } catch (e) { /* sin almacenamiento */ }
-  $("aviso-movil-cerrar").addEventListener("click", () => {
-    $("aviso-movil").hidden = true;
-    try { localStorage.setItem("aviso-movil", "1"); } catch (e) { /* sin almacenamiento */ }
-    $("f-texto").focus();
+  let noticeSeen = false;
+  try { noticeSeen = localStorage.getItem("phone-notice") === "1"; } catch (e) { /* no storage */ }
+  $("phone-notice-close").addEventListener("click", () => {
+    $("phone-notice").hidden = true;
+    try { localStorage.setItem("phone-notice", "1"); } catch (e) { /* no storage */ }
+    $("f-text").focus();
   });
 
-  /* ---------- Bienvenida ---------- */
-  // Solo en la primera visita; se vuelve a ver desde el pie. En teléfonos lleva dentro el aviso de pantalla
-  // grande, para no enseñar dos mensajes. Sin almacenamiento no se abre sola: saldría en cada visita.
-  const bienvenida = $("bienvenida");
-  let bienvenidaVista = true;
-  try { bienvenidaVista = localStorage.getItem("bienvenida") === "1"; } catch (e) { /* sin almacenamiento */ }
-  $("bv-movil").hidden = !esTelefono;
-  bienvenida.addEventListener("click", (e) => {
-    if (e.target === bienvenida || e.target.closest("button")) bienvenida.close();
+  /* ---------- Welcome ---------- */
+  // Only on the first visit; the footer opens it again. On phones it includes the large-screen notice,
+  // to avoid showing two messages. Without storage it does not open by itself: it would on every visit.
+  const welcome = $("welcome");
+  let welcomeSeen = true;
+  try { welcomeSeen = localStorage.getItem("welcome") === "1"; } catch (e) { /* no storage */ }
+  $("welcome-phone").hidden = !isPhone;
+  welcome.addEventListener("click", (e) => {
+    if (e.target === welcome || e.target.closest("button")) welcome.close();
   });
-  bienvenida.addEventListener("close", () => {
+  welcome.addEventListener("close", () => {
     try {
-      localStorage.setItem("bienvenida", "1");
-      if (esTelefono) localStorage.setItem("aviso-movil", "1");
-    } catch (e) { /* sin almacenamiento */ }
+      localStorage.setItem("welcome", "1");
+      if (isPhone) localStorage.setItem("phone-notice", "1");
+    } catch (e) { /* no storage */ }
   });
-  $("ver-bienvenida").addEventListener("click", () => bienvenida.showModal());
-  if (!bienvenidaVista) bienvenida.showModal();
-  else if (esTelefono && !avisoVisto) $("aviso-movil").hidden = false;
+  $("show-welcome").addEventListener("click", () => welcome.showModal());
+  if (!welcomeSeen) welcome.showModal();
+  else if (isPhone && !noticeSeen) $("phone-notice").hidden = false;
 
-  /* ---------- Ficha del receptor ---------- */
-  // Diálogo modal: enlaces arriba, mapa pequeño y todos los datos. Escape o el fondo la cierran.
-  const ficha = $("ficha");
-  let miniMapa = null, miniMarca = null, fichaActual = null, fichaOrigen = null;
+  /* ---------- Receiver details ---------- */
+  // Modal dialog: links on top, small map and all the data. Escape or the backdrop closes it.
+  const sheet = $("sheet");
+  let miniMap = null, miniMarker = null, currentReceiver = null, sheetOpener = null;
 
-  function fecha(iso) {
+  function formatDate(iso) {
     try { return new Date(iso + "T12:00:00").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return iso; }
   }
-  function rangos(texto) {
-    const vistos = new Set();
-    return String(texto || "").split(";").map((x) => x.trim()).filter((x) => x && !vistos.has(x) && vistos.add(x));
+  function ranges(text) {
+    const seen = new Set();
+    return String(text || "").split(";").map((x) => x.trim()).filter((x) => x && !seen.has(x) && seen.add(x));
   }
 
-  function abrirFicha(id, origen) {
-    const r = todos.find((x) => x.id === id);
+  function openSheet(id, opener) {
+    const r = receivers.find((x) => x.id === id);
     if (!r) return;
-    fichaActual = r;
-    fichaOrigen = origen || document.activeElement;
-    const conMapa = typeof r.lat === "number" && typeof r.lon === "number";
-    const lugar = [r.localidad, r.paisNom].filter(Boolean).join(", ");
-    const estado = r.estado ? t("estado_" + r.estado) : t("estado_sin");
-    const lista = rangos(r.frecuencias);
-    const fila = (k, v) => (v ? `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>` : "");
+    currentReceiver = r;
+    sheetOpener = opener || document.activeElement;
+    const hasMap = typeof r.lat === "number" && typeof r.lon === "number";
+    const where = [r.place, r.countryName].filter(Boolean).join(", ");
+    const status = r.status ? t("status_" + r.status) : t("status_none");
+    const list = ranges(r.frequencies);
+    const row = (k, v) => (v ? `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>` : "");
 
-    $("ficha-titulo").textContent = r.nombre || r.enlace;
-    $("ficha-cuerpo").innerHTML = `
-      <div class="ficha-enlaces">
-        <a class="boton-principal" href="${esc(enlaceSeguro(r.enlace))}" target="_blank" rel="noopener">${esc(t("abrir_receptor"))}${NUEVA}</a>
-        ${conMapa ? `<button type="button" class="boton" data-accion="mapa">${esc(t("th_ver"))}</button>` : ""}
-        <button type="button" class="boton" data-accion="copiar">${esc(t("copiar"))}</button>
-        <span class="ficha-copiado" role="status"></span>
-        <p class="ficha-url">${enlace(r, r.enlace)}</p>
+    $("sheet-title").textContent = r.name || r.url;
+    $("sheet-body").innerHTML = `
+      <div class="sheet-links">
+        <a class="button-primary" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(t("open_receiver"))}${NEW_TAB}</a>
+        ${hasMap ? `<button type="button" class="button" data-action="map">${esc(t("th_show"))}</button>` : ""}
+        <button type="button" class="button" data-action="copy">${esc(t("copy_link"))}</button>
+        <span class="sheet-copied" role="status"></span>
+        <p class="sheet-url">${linkTo(r, r.url)}</p>
       </div>
-      <div class="ficha-reja">
-        <div class="ficha-mapa" ${conMapa ? `id="ficha-mapa" role="region" aria-label="${esc(t("mapa_de", { x: lugar || r.nombre }))}"` : ""}>
-          ${conMapa ? "" : `<p>${esc(t("sin_ubic"))}</p>`}
+      <div class="sheet-grid">
+        <div class="sheet-map" ${hasMap ? `id="sheet-map" role="region" aria-label="${esc(t("map_of", { x: where || r.name }))}"` : ""}>
+          ${hasMap ? "" : `<p>${esc(t("no_location"))}</p>`}
         </div>
-        <dl class="ficha-datos">
-          ${fila("th_tipo", `<span class="chip ${esc(r.tipo)}">${esc(r.tipo || "?")}</span>`)}
-          ${fila("th_bandas", esc(r.bandas.join(", ")))}
-          ${fila("f_ubicacion", esc(lugar))}
-          ${fila("f_locator", esc(r.locator))}
-          ${fila("f_coord", conMapa ? esc(`${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}`) : "")}
-          ${fila("f_estado", esc(estado) + (r.comprobado ? ` <span class="tenue">· ${esc(t("comprobado", { f: fecha(r.comprobado) }))}</span>` : ""))}
-          ${fila("f_websdr", r.websdr_org ? esc(t("si")) : "")}
-          ${fila("f_fuente", esc(r.fuente))}
+        <dl class="sheet-data">
+          ${row("th_type", `<span class="chip ${esc(r.type)}">${esc(r.type || "?")}</span>`)}
+          ${row("th_bands", esc(r.bands.join(", ")))}
+          ${row("f_location", esc(where))}
+          ${row("f_locator", esc(r.locator))}
+          ${row("f_coordinates", hasMap ? esc(`${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}`) : "")}
+          ${row("f_status", esc(status) + (r.checked ? ` <span class="dim">· ${esc(t("checked_on", { f: formatDate(r.checked) }))}</span>` : ""))}
+          ${row("f_websdr", r.websdr_org ? esc(t("yes")) : "")}
+          ${row("f_source", esc(r.source))}
         </dl>
       </div>
-      ${lista.length ? `<section class="ficha-frec" aria-labelledby="ficha-frec-t">
-        <h3 id="ficha-frec-t">${esc(t("f_frecuencias"))} <span class="tenue">${esc(resumenFrecuencias(r.frecuencias))}</span></h3>
-        <ul>${lista.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${list.length ? `<section class="sheet-freq" aria-labelledby="sheet-freq-t">
+        <h3 id="sheet-freq-t">${esc(t("f_frequencies"))} <span class="dim">${esc(summarizeFrequencies(r.frequencies))}</span></h3>
+        <ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       </section>` : ""}`;
 
-    ficha.showModal();
-    ficha.querySelector(".ficha-cuerpo").scrollTop = 0;
-    if (conMapa) {
-      const sitio = [r.lat, r.lon];
-      if (!miniMapa) {
-        miniMapa = L.map("ficha-mapa", { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    sheet.showModal();
+    sheet.querySelector(".sheet-body").scrollTop = 0;
+    if (hasMap) {
+      const spot = [r.lat, r.lon];
+      if (!miniMap) {
+        miniMap = L.map("sheet-map", { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(miniMapa);
+        }).addTo(miniMap);
       } else {
-        // El contenedor es nuevo en cada ficha: se vuelve a montar el mapa en él.
-        $("ficha-mapa").replaceWith(miniMapa.getContainer());
-        miniMapa.getContainer().id = "ficha-mapa";
-        miniMapa.getContainer().hidden = false;
-        miniMapa.getContainer().setAttribute("role", "region");
-        miniMapa.getContainer().setAttribute("aria-label", t("mapa_de", { x: lugar || r.nombre }));
+        // The container is new each time: the map is mounted in it again.
+        $("sheet-map").replaceWith(miniMap.getContainer());
+        miniMap.getContainer().id = "sheet-map";
+        miniMap.getContainer().hidden = false;
+        miniMap.getContainer().setAttribute("role", "region");
+        miniMap.getContainer().setAttribute("aria-label", t("map_of", { x: where || r.name }));
       }
-      if (miniMarca) miniMarca.remove();
-      miniMarca = L.marker(sitio, { icon: icono(r.tipo), keyboard: false, interactive: false }).addTo(miniMapa);
-      miniMapa.invalidateSize();
-      miniMapa.setView(sitio, 9, { animate: false });
+      if (miniMarker) miniMarker.remove();
+      miniMarker = L.marker(spot, { icon: iconFor(r.type), keyboard: false, interactive: false }).addTo(miniMap);
+      miniMap.invalidateSize();
+      miniMap.setView(spot, 9, { animate: false });
     }
   }
 
-  ficha.addEventListener("click", (e) => {
-    if (e.target === ficha) { ficha.close(); return; }   // pulsar el fondo
-    const b = e.target.closest("[data-accion]");
-    if (!b || !fichaActual) return;
-    if (b.dataset.accion === "mapa") {
-      const r = fichaActual;
-      ficha.close();
-      origenFoco = null;
-      verEnMapa(r.id, false);
-    } else if (b.dataset.accion === "copiar") {
-      const aviso = ficha.querySelector(".ficha-copiado");
-      navigator.clipboard?.writeText(fichaActual.enlace).then(() => { aviso.textContent = t("copiado"); },
-        () => { aviso.textContent = ""; });
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet) { sheet.close(); return; }   // backdrop pressed
+    const b = e.target.closest("[data-action]");
+    if (!b || !currentReceiver) return;
+    if (b.dataset.action === "map") {
+      const r = currentReceiver;
+      sheet.close();
+      focusOrigin = null;
+      showOnMap(r.id, false);
+    } else if (b.dataset.action === "copy") {
+      const hint = sheet.querySelector(".sheet-copied");
+      navigator.clipboard?.writeText(currentReceiver.url).then(() => { hint.textContent = t("link_copied"); },
+        () => { hint.textContent = ""; });
     }
   });
-  ficha.querySelector(".ficha-cerrar").addEventListener("click", () => ficha.close());
-  ficha.addEventListener("close", () => {
-    // El mapa pequeño se guarda fuera para reutilizarlo; el foco vuelve a donde estaba.
-    if (miniMapa) document.body.appendChild(Object.assign(miniMapa.getContainer(), { hidden: true }));
-    if (fichaOrigen && document.body.contains(fichaOrigen)) fichaOrigen.focus();
-    fichaActual = null;
+  sheet.querySelector(".sheet-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("close", () => {
+    // The small map is kept outside to reuse it; the focus returns to where it was.
+    if (miniMap) document.body.appendChild(Object.assign(miniMap.getContainer(), { hidden: true }));
+    if (sheetOpener && document.body.contains(sheetOpener)) sheetOpener.focus();
+    currentReceiver = null;
   });
 
-  /* ---------- Resto de controles ---------- */
-  let espera;
-  $("f-texto").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplicar, 250); });
-  $("f-websdr").addEventListener("change", aplicar);
-  $("f-limpiar").addEventListener("click", () => {
-    $("f-texto").value = "";
-    Object.values(multis).forEach((m) => m.poner([]));
+  /* ---------- Other controls ---------- */
+  let timer;
+  $("f-text").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(apply, 250); });
+  $("f-websdr").addEventListener("change", apply);
+  $("f-clear").addEventListener("click", () => {
+    $("f-text").value = "";
+    Object.values(multis).forEach((m) => m.set([]));
     $("f-websdr").checked = false;
-    aplicar();
+    apply();
   });
-  $("mas").addEventListener("click", () => {
-    const primera = pintadas;
-    pintarMas();
-    $("tabla").rows[primera]?.querySelector("a")?.focus();
+  $("more").addEventListener("click", () => {
+    const first = painted;
+    paintMore();
+    $("rows").rows[first]?.querySelector("a")?.focus();
   });
 
-  /* ---------- Carga ---------- */
-  fetch("data/receptores.json")
+  /* ---------- Loading ---------- */
+  fetch("data/receivers.json")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((datos) => {
-      todos = datos.map((r) => {
-        const nom = nombrePais(r.pais);
+    .then((data) => {
+      receivers = data.map((r) => {
+        const shownName = countryNameOf(r.country);
         return {
           ...r,
-          paisNom: nom,
-          _busqueda: [r.nombre, r.enlace, r.pais, nom, r.localidad, r.locator, r.tipo, r.bandas.join(" ")]
+          countryName: shownName,
+          _search: [r.name, r.url, r.country, shownName, r.place, r.locator, r.type, r.bands.join(" ")]
             .join(" ").toLowerCase(),
         };
       });
-      // Primero los del país del visitante; los que no tienen país, al final.
-      const propio = visitante ? visitante.csv : null;
-      todos.sort((a, b) => ((b.pais === propio) - (a.pais === propio)) || (!a.pais - !b.pais) ||
-        a.paisNom.localeCompare(b.paisNom, locale) || a.localidad.localeCompare(b.localidad, locale) ||
-        a.nombre.localeCompare(b.nombre, locale));
-      todos.forEach((r) => {
+      // Those in the visitor's country first; those without a country, last.
+      const own = visitor ? visitor.csv : null;
+      receivers.sort((a, b) => ((b.country === own) - (a.country === own)) || (!a.country - !b.country) ||
+        a.countryName.localeCompare(b.countryName, locale) || a.place.localeCompare(b.place, locale) ||
+        a.name.localeCompare(b.name, locale));
+      receivers.forEach((r) => {
         if (typeof r.lat === "number" && typeof r.lon === "number") {
-          const m = L.marker([r.lat, r.lon], { icon: icono(r.tipo), title: r.nombre || r.enlace, idReceptor: r.id });
+          const m = L.marker([r.lat, r.lon], { icon: iconFor(r.type), title: r.name || r.url, receiverId: r.id });
           m.bindPopup(() => popup(r), { maxWidth: 320 });
-          m.on("add", () => m.getElement()?.setAttribute("aria-label", `${r.nombre || r.enlace} (${r.tipo || "SDR"})`));
-          marcadores.set(r.id, m);
+          m.on("add", () => m.getElement()?.setAttribute("aria-label", `${r.name || r.url} (${r.type || "SDR"})`));
+          markers.set(r.id, m);
         }
       });
 
-      const contar = (vals) => {
+      const countValues = (vals) => {
         const c = new Map();
         vals.forEach((v) => v && c.set(v, (c.get(v) || 0) + 1));
         return c;
       };
-      const porPais = contar(todos.map((r) => r.pais));
-      const paises = [...porPais].map(([v, n]) => [v, nombrePais(v), n]).sort((a, b) => a[1].localeCompare(b[1], locale));
-      if (propio && porPais.has(propio)) paises.unshift(...paises.splice(paises.findIndex((p) => p[0] === propio), 1));
-      crearMulti(document.querySelector('.multi[data-campo="pais"]'), paises);
-      crearMulti(document.querySelector('.multi[data-campo="tipo"]'),
-        [...contar(todos.map((r) => r.tipo))].map(([v, n]) => [v, v, n]).sort((a, b) => a[0].localeCompare(b[0], "es")));
-      const porBanda = contar(todos.flatMap((r) => r.bandas));
-      crearMulti(document.querySelector('.multi[data-campo="banda"]'),
-        BANDAS.filter((b) => porBanda.has(b)).map((b) => [b, b, porBanda.get(b)]),
-        `<fieldset class="multi-modo"><legend>${esc(t("banda_modo"))}</legend>
-          <label><input type="radio" name="modo-banda" value="todas" checked> ${esc(t("modo_todas"))}</label>
-          <label><input type="radio" name="modo-banda" value="alguna"> ${esc(t("modo_alguna"))}</label></fieldset>`);
+      const byCountry = countValues(receivers.map((r) => r.country));
+      const countries = [...byCountry].map(([v, n]) => [v, countryNameOf(v), n]).sort((a, b) => a[1].localeCompare(b[1], locale));
+      if (own && byCountry.has(own)) countries.unshift(...countries.splice(countries.findIndex((p) => p[0] === own), 1));
+      createMulti(document.querySelector('.multi[data-field="country"]'), countries);
+      createMulti(document.querySelector('.multi[data-field="type"]'),
+        [...countValues(receivers.map((r) => r.type))].map(([v, n]) => [v, v, n]).sort((a, b) => a[0].localeCompare(b[0], "en")));
+      const byBand = countValues(receivers.flatMap((r) => r.bands));
+      createMulti(document.querySelector('.multi[data-field="band"]'),
+        BANDS.filter((b) => byBand.has(b)).map((b) => [b, b, byBand.get(b)]),
+        `<fieldset class="multi-mode"><legend>${esc(t("band_mode"))}</legend>
+          <label><input type="radio" name="mode-band" value="all" checked> ${esc(t("mode_all"))}</label>
+          <label><input type="radio" name="mode-band" value="any"> ${esc(t("mode_any"))}</label></fieldset>`);
 
-      // Fecha de la última verificación de enlaces, para el pie.
-      const ultima = todos.reduce((m, r) => (r.comprobado > m ? r.comprobado : m), "");
-      if ($("pie-fecha")) $("pie-fecha").textContent = ultima ? fecha(ultima) : "—";
+      // Date of the latest link check, for the footer.
+      const latest = receivers.reduce((m, r) => (r.checked > m ? r.checked : m), "");
+      if ($("checked-date")) $("checked-date").textContent = latest ? formatDate(latest) : "—";
 
-      const conFiltros = leerDeUrl();
-      aplicar();
-      // Con países en el enlace, el mapa va a ellos; sin filtros, al país del visitante.
-      if (multis.pais.valores.size) encuadrarPais(...multis.pais.valores);
-      else if (!conFiltros && propio) encuadrarPais(propio);
+      const hasFilters = readFromUrl();
+      apply();
+      // With countries in the link, the map goes to them; without filters, to the visitor's country.
+      if (multis.country.values.size) frameCountry(...multis.country.values);
+      else if (!hasFilters && own) frameCountry(own);
     })
     .catch((err) => {
-      $("contador").textContent = t("error_datos", { e: err.message });
+      $("counter").textContent = t("data_error", { e: err.message });
     });
 })();

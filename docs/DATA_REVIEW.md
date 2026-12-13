@@ -1,8 +1,8 @@
 # Data review: known issues
 
-Review of 29 November 2026 of `data/receptores.csv` (2,421 receivers at the start). Numbers are **CSV lines** (the header is line 1).
+Review of 29 November 2026 of `data/receivers.csv` (2,421 receivers at the start). Numbers are **CSV lines** (the header is line 1).
 
-`python3 scripts/validar_datos.py` produces this list again at any time, and the **Check links** action publishes it in the *Link status report* issue.
+`python3 scripts/validate_data.py` produces this list again at any time, and the **Check links** action publishes it in the *Link status report* issue.
 
 ## Fixed
 

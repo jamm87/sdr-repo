@@ -1,0 +1,67 @@
+name: Check links
+
+on:
+  schedule:
+    - cron: "17 4 * * 1,4"   # Mondays and Thursdays, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # save data/link_status.csv
+  actions: write    # run the publishing again
+  issues: write     # keep the report up to date
+
+concurrency:
+  group: check-links
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: link-report
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Keep the previous status
+        run: cp data/link_status.csv "$RUNNER_TEMP/previous.csv" 2>/dev/null || true
+      - name: Check the links
+        run: python3 scripts/check_links.py
+      - name: Rebuild the JSON
+        run: python3 scripts/csv_to_json.py
+      - name: Prepare the report
+        run: |
+          {
+            echo "_Automatic report from the [Check links](${{ github.server_url }}/${{ github.repository }}/actions/workflows/check-links.yml) action. It is rewritten on every run._"
+            echo
+            echo "## Links"
+            python3 scripts/link_report.py --previous "$RUNNER_TEMP/previous.csv"
+            echo "## Data"
+            python3 scripts/validate_data.py --markdown || true
+          } > "$RUNNER_TEMP/report.md"
+          # Issues take at most 65,536 characters.
+          head -c 60000 "$RUNNER_TEMP/report.md" > "$RUNNER_TEMP/issue.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Update the report issue
+        run: |
+          gh label create "$LABEL" --color 0969da --description "Automatic report on links and data" 2>/dev/null || true
+          number=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "Link status report" --label "$LABEL" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: Save the result and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/link_status.csv data/receivers.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update link status"
+          git pull --rebase
+          git push
+          # A push made with the Actions token does not trigger other workflows.
+          gh workflow run pages.yml --ref main

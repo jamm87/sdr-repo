@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Receptores SDR en línea — mapa y enlaces</title>
-  <meta name="description" content="Mapa y listado de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) de todo el mundo.">
+  <title>Online SDR receivers — map and links</title>
+  <meta name="description" content="Map and list of public SDR receivers (WebSDR, KiwiSDR, OpenWebRX) around the world.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -15,95 +15,95 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <a class="saltar" href="#listado" data-i18n="saltar">Saltar al listado</a>
+  <a class="skip" href="#receivers" data-i18n="skip">Skip to the list</a>
 
-  <header class="barra">
+  <header class="bar">
     <h1>
-      <a class="marca" href="./">
+      <a class="brand" href="./">
         <img class="logo" src="assets/logo.svg" alt="" width="24" height="24">
-        <span data-i18n-html="marca">Receptores <b>SDR</b></span>
-        <span class="marca-sub" data-i18n="marca_sub">en línea</span>
+        <span data-i18n-html="brand"><b>SDR</b> receivers</span>
+        <span class="brand-sub" data-i18n="brand_sub">online</span>
       </a>
     </h1>
-    <p id="contador" role="status" data-i18n="cargando">Cargando…</p>
-    <select id="idioma" class="idioma" data-i18n-attr="aria-label:idioma" aria-label="Idioma"></select>
+    <p id="counter" role="status" data-i18n="loading">Loading…</p>
+    <select id="language" class="language" data-i18n-attr="aria-label:language" aria-label="Language"></select>
   </header>
 
-  <div class="aviso-movil" id="aviso-movil" role="note" hidden>
-    <p><strong data-i18n="aviso_titulo">Mejor en pantalla grande.</strong> <span data-i18n="aviso">Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</span></p>
-    <button type="button" id="aviso-movil-cerrar" data-i18n="entendido">Entendido</button>
+  <div class="phone-notice" id="phone-notice" role="note" hidden>
+    <p><strong data-i18n="phone_notice_title">Best on a large screen.</strong> <span data-i18n="phone_notice">SDR receivers are hard to use on a phone; to listen, use a computer or a tablet.</span></p>
+    <button type="button" id="phone-notice-close" data-i18n="got_it">Got it</button>
   </div>
 
-  <section class="filtros" aria-label="Filtros" data-i18n-attr="aria-label:filtros_aria">
-    <div class="fila-busqueda">
-      <input id="f-texto" type="search" placeholder="Buscar nombre, lugar…" aria-label="Buscar por nombre, lugar o enlace" data-i18n-attr="placeholder:buscar_ph,aria-label:buscar_aria">
-      <button id="ver-filtros" type="button" aria-expanded="false" aria-controls="filtros-mas">Filtros</button>
+  <section class="filters" aria-label="Filters" data-i18n-attr="aria-label:filters_aria">
+    <div class="row-search">
+      <input id="f-text" type="search" placeholder="Search name, place…" aria-label="Search by name, place or link" data-i18n-attr="placeholder:search_ph,aria-label:search_aria">
+      <button id="show-filters" type="button" aria-expanded="false" aria-controls="filters-more">Filters</button>
     </div>
-    <div class="filtros-mas" id="filtros-mas">
-      <div class="multi" data-campo="pais"></div>
-      <div class="multi" data-campo="tipo"></div>
-      <div class="multi" data-campo="banda"></div>
-      <label class="check"><input id="f-websdr" type="checkbox"> <span data-i18n="solo_websdr">Solo websdr.org</span></label>
-      <button id="f-limpiar" type="button" data-i18n="limpiar">Limpiar filtros</button>
+    <div class="filters-more" id="filters-more">
+      <div class="multi" data-field="country"></div>
+      <div class="multi" data-field="type"></div>
+      <div class="multi" data-field="band"></div>
+      <label class="check"><input id="f-websdr" type="checkbox"> <span data-i18n="websdr_only">websdr.org only</span></label>
+      <button id="f-clear" type="button" data-i18n="clear_filters">Clear filters</button>
     </div>
   </section>
 
-  <nav class="vistas" aria-label="Vista" data-i18n-attr="aria-label:vista_aria">
-    <button type="button" data-vista="mixta" aria-pressed="true" data-i18n="vista_mixta">Mapa y lista</button>
-    <button type="button" data-vista="mapa" aria-pressed="false" data-i18n="vista_mapa">Mapa</button>
-    <button type="button" data-vista="lista" aria-pressed="false" data-i18n="vista_lista">Lista</button>
+  <nav class="views" aria-label="View" data-i18n-attr="aria-label:view_aria">
+    <button type="button" data-view="both" aria-pressed="true" data-i18n="view_both">Map and list</button>
+    <button type="button" data-view="map" aria-pressed="false" data-i18n="view_map">Map</button>
+    <button type="button" data-view="list" aria-pressed="false" data-i18n="view_list">List</button>
   </nav>
 
-  <main class="contenido">
-    <div id="mapa" role="region" aria-label="Mapa de receptores. El listado contiene la misma información." data-i18n-attr="aria-label:mapa_aria"></div>
-    <section class="lista" id="listado" tabindex="-1" aria-labelledby="titulo-lista">
+  <main class="content">
+    <div id="map" role="region" aria-label="Receiver map. The list contains the same information." data-i18n-attr="aria-label:map_aria"></div>
+    <section class="list" id="receivers" tabindex="-1" aria-labelledby="title-list">
       <table>
-        <caption id="titulo-lista" class="sr" data-i18n="lista_titulo">Listado de receptores</caption>
-        <colgroup><col class="c-nombre"><col class="c-pais"><col class="c-loc"><col class="c-tipo"><col class="c-bandas"><col class="c-ver"></colgroup>
+        <caption id="title-list" class="sr" data-i18n="list_title">List of receivers</caption>
+        <colgroup><col class="c-name"><col class="c-country"><col class="c-place"><col class="c-type"><col class="c-bands"><col class="c-show"></colgroup>
         <thead>
           <tr>
-            <th scope="col" data-i18n="th_nombre">Nombre</th><th scope="col" data-i18n="th_pais">País</th><th scope="col" data-i18n="th_loc">Localidad</th>
-            <th scope="col" data-i18n="th_tipo">Tipo</th><th scope="col" data-i18n="th_bandas">Bandas</th><th scope="col"><span class="sr" data-i18n="th_ver">Ver en el mapa</span></th>
+            <th scope="col" data-i18n="th_name">Name</th><th scope="col" data-i18n="th_country">Country</th><th scope="col" data-i18n="th_place">Location</th>
+            <th scope="col" data-i18n="th_type">Type</th><th scope="col" data-i18n="th_bands">Bands</th><th scope="col"><span class="sr" data-i18n="th_show">Show on map</span></th>
           </tr>
         </thead>
-        <tbody id="tabla"></tbody>
+        <tbody id="rows"></tbody>
       </table>
-      <button id="mas" type="button" hidden data-i18n="mostrar_mas">Mostrar más</button>
+      <button id="more" type="button" hidden data-i18n="show_more">Show more</button>
     </section>
   </main>
 
-  <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
-    <div class="ficha-cab">
-      <h2 id="ficha-titulo"></h2>
-      <button type="button" class="ficha-cerrar" data-i18n-attr="aria-label:cerrar,title:cerrar" aria-label="Cerrar"></button>
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title"></h2>
+      <button type="button" class="sheet-close" data-i18n-attr="aria-label:close,title:close" aria-label="Close"></button>
     </div>
-    <div class="ficha-cuerpo" id="ficha-cuerpo"></div>
+    <div class="sheet-body" id="sheet-body"></div>
   </dialog>
 
-  <dialog class="ficha bienvenida" id="bienvenida" aria-labelledby="bv-titulo">
-    <div class="bv-horizonte" aria-hidden="true"><img src="assets/logo.svg" alt="" width="56" height="56"></div>
-    <button type="button" class="ficha-cerrar" data-i18n-attr="aria-label:cerrar,title:cerrar" aria-label="Cerrar"></button>
-    <div class="bv-cuerpo">
-      <h2 id="bv-titulo" tabindex="-1" autofocus data-i18n="bv_titulo">Escucha la radio de todo el mundo desde el navegador</h2>
-      <p class="bv-intro" data-i18n="bv_intro">Un receptor SDR es una radio conectada a internet que se sintoniza a distancia. Aquí tienes los públicos, sin instalar nada.</p>
-      <ol class="pasos">
-        <li><span class="paso-n" aria-hidden="true">01</span><div><strong data-i18n="bv_1">Encuentra uno</strong><p data-i18n="bv_1t">El mapa y la lista empiezan por tu país. Filtra por país, tipo o banda.</p></div></li>
-        <li><span class="paso-n" aria-hidden="true">02</span><div><strong data-i18n="bv_2">Mira su ficha</strong><p data-i18n="bv_2t">Pulsa un nombre de la lista o un punto del mapa para ver sus frecuencias y si responde.</p></div></li>
-        <li><span class="paso-n" aria-hidden="true">03</span><div><strong data-i18n="bv_3">Ponte a escuchar</strong><p data-i18n="bv_3t">«Abrir el receptor» lo abre en otra pestaña. Elige allí la frecuencia.</p></div></li>
+  <dialog class="sheet welcome" id="welcome" aria-labelledby="welcome-title">
+    <div class="welcome-horizon" aria-hidden="true"><img src="assets/logo.svg" alt="" width="56" height="56"></div>
+    <button type="button" class="sheet-close" data-i18n-attr="aria-label:close,title:close" aria-label="Close"></button>
+    <div class="welcome-body">
+      <h2 id="welcome-title" tabindex="-1" autofocus data-i18n="welcome_title">Listen to radio from around the world in your browser</h2>
+      <p class="welcome-intro" data-i18n="welcome_intro">An SDR receiver is a radio connected to the internet that you tune remotely. Here are the public ones, with nothing to install.</p>
+      <ol class="steps">
+        <li><span class="step-n" aria-hidden="true">01</span><div><strong data-i18n="welcome_1">Find one</strong><p data-i18n="welcome_1_text">The map and the list start with your country. Filter by country, type or band.</p></div></li>
+        <li><span class="step-n" aria-hidden="true">02</span><div><strong data-i18n="welcome_2">Check its details</strong><p data-i18n="welcome_2_text">Select a name in the list or a point on the map to see its frequencies and whether it is online.</p></div></li>
+        <li><span class="step-n" aria-hidden="true">03</span><div><strong data-i18n="welcome_3">Start listening</strong><p data-i18n="welcome_3_text">“Open the receiver” opens it in a new tab. Choose the frequency there.</p></div></li>
       </ol>
-      <p class="bv-movil" id="bv-movil" hidden><strong data-i18n="aviso_titulo">Mejor en pantalla grande.</strong> <span data-i18n="aviso">Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</span></p>
-      <button type="button" class="boton-principal" id="bv-empezar" data-i18n="bv_empezar">Empezar</button>
+      <p class="welcome-phone" id="welcome-phone" hidden><strong data-i18n="phone_notice_title">Best on a large screen.</strong> <span data-i18n="phone_notice">SDR receivers are hard to use on a phone; to listen, use a computer or a tablet.</span></p>
+      <button type="button" class="button-primary" id="welcome-start" data-i18n="welcome_start">Get started</button>
     </div>
   </dialog>
 
-  <footer class="pie" id="pie">
-    <p class="pie-autor">Hecho por <a href="https://github.com/jamm87" rel="noopener">@jamm87</a> · <a href="https://github.com/jamm87/sdr-repo" rel="noopener">código en GitHub</a></p>
-    <p class="pie-datos">Datos: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> y <a href="http://websdr.org/" rel="noopener">websdr.org</a> · mapa © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+  <footer class="footer" id="footer">
+    <p class="footer-author">Made by <a href="https://github.com/jamm87" rel="noopener">@jamm87</a> · <a href="https://github.com/jamm87/sdr-repo" rel="noopener">source on GitHub</a></p>
+    <p class="footer-data">Data: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> and <a href="http://websdr.org/" rel="noopener">websdr.org</a> · map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="assets/zonas.js"></script>
+  <script src="assets/timezones.js"></script>
   <script src="assets/i18n.js"></script>
   <script src="assets/app.js"></script>
 </body>

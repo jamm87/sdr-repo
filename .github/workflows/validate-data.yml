@@ -1,0 +1,29 @@
+name: Validate data
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/receivers.csv", "scripts/**"]
+  pull_request:
+    paths: ["data/receivers.csv", "scripts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check data/receivers.csv
+        run: |
+          set +e
+          python3 scripts/validate_data.py --markdown > "$RUNNER_TEMP/report.md"
+          code=$?
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/validate_data.py | grep '^ERROR' | sed 's/^/::error::/'
+          exit $code

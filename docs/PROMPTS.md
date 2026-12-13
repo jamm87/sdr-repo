@@ -1,6 +1,6 @@
 # Prompts for Claude Code
 
-The prompts the project started from, kept for reference. The first two are done; the last two are optional ideas.
+The prompts the project started from, kept for reference. The first two are done; the last two are optional ideas. File names are those of the time; the changelog lists the current ones.
 
 ## 1. Set up the repository and publish it
 
@@ -24,8 +24,8 @@ Do not apply anything yet: wait until I tell you which ones to approve. Correcti
 ## 3. (Optional) Update script
 
 ```
-Create scripts/actualizar_rxtx.py, which downloads https://rx-tx.info/map-sdr-points (all the markers: .geolocation-location elements with data-lat, data-lng, link and text) and the pages of https://rx-tx.info/table-sdr-points?page=N (columns Title/link, Band, Country, City, QTH, Type), joins them by link and generates a CSV with the same columns as data/receptores.csv.
-- Do not overwrite data/receptores.csv: write data/rxtx_nuevo.csv and a report of additions, removals and changes against the current one.
+Create scripts/update_rxtx.py, which downloads https://rx-tx.info/map-sdr-points (all the markers: .geolocation-location elements with data-lat, data-lng, link and text) and the pages of https://rx-tx.info/table-sdr-points?page=N (columns Title/link, Band, Country, City, QTH, Type), joins them by link and generates a CSV with the same columns as data/receptores.csv.
+- Do not overwrite data/receptores.csv: write data/rxtx_new.csv and a report of additions, removals and changes against the current one.
 - Respect the site: one request per second and an identifiable User-Agent.
 - Keep the rows whose source is "websdr.org".
 Test it and show me the report before touching anything else.

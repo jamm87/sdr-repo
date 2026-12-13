@@ -8,8 +8,8 @@
 
 [![Live site](https://img.shields.io/badge/live-jamm87.github.io%2Fsdr--repo-2b57d6)](https://jamm87.github.io/sdr-repo/)
 [![Publish](https://github.com/jamm87/sdr-repo/actions/workflows/pages.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/pages.yml)
-[![Check links](https://github.com/jamm87/sdr-repo/actions/workflows/verificar.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/verificar.yml)
-[![Validate data](https://github.com/jamm87/sdr-repo/actions/workflows/validar.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/validar.yml)
+[![Check links](https://github.com/jamm87/sdr-repo/actions/workflows/check-links.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/check-links.yml)
+[![Validate data](https://github.com/jamm87/sdr-repo/actions/workflows/validate-data.yml/badge.svg)](https://github.com/jamm87/sdr-repo/actions/workflows/validate-data.yml)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-e8735a)](LICENSE.md)
 
 [**Open the map →**](https://jamm87.github.io/sdr-repo/)
@@ -26,7 +26,7 @@ An SDR receiver is a radio connected to the internet that anyone can tune remote
 
 - **Map and list together**, with clustered markers and a details sheet for each receiver.
 - **Filters** by country, type and band, with live counts. Bands can match all or any of your selection.
-- **Shareable searches**: filters live in the URL, for example [`?pais=Spain&banda=HF`](https://jamm87.github.io/sdr-repo/?pais=Spain&banda=HF).
+- **Shareable searches**: filters live in the URL, for example [`?country=Spain&band=HF`](https://jamm87.github.io/sdr-repo/?country=Spain&band=HF).
 - **Starts in your country**, worked out from the browser time zone. It never asks for your location.
 - **Links checked automatically**: closed receivers, and those that stay offline, are hidden until they come back.
 - **Six languages**: English, Spanish, French, Italian, Chinese and Japanese.
@@ -42,14 +42,14 @@ An SDR receiver is a radio connected to the internet that anyone can tune remote
 
 ```mermaid
 flowchart TD
-    A["rx-tx.info + websdr.org"] --> C[("receptores.csv<br/>source of truth")]
+    A["rx-tx.info + websdr.org"] --> C[("receivers.csv<br/>source of truth")]
     C --> V["Validate data<br/>on every change"]
     C --> K["Check links<br/>Mondays and Thursdays"]
     K --> I["Status report<br/>(GitHub issue)"]
-    K --> S[("estado_enlaces.csv<br/>link status")]
-    C --> J["csv_a_json.py"]
+    K --> S[("link_status.csv<br/>link status")]
+    C --> J["csv_to_json.py"]
     S --> J
-    J --> D[("receptores.json")]
+    J --> D[("receivers.json")]
     D --> P["GitHub Pages"]
 ```
 
@@ -60,10 +60,10 @@ Everything starts from one CSV file. On every push to `main`, GitHub Actions joi
 ```mermaid
 flowchart TD
     A["Check the link"] --> B{"Does it answer?"}
-    B -- "No answer or error" --> C["caido"]
+    B -- "No answer or error" --> C["down"]
     B -- "Yes, normally" --> OK["ok: visible"]
-    B -- "Login or access denied" --> R["restringido: hidden at once"]
-    B -- "Anti-bot, certificate or rate limit" --> D["dudoso: visible"]
+    B -- "Login or access denied" --> R["restricted: hidden at once"]
+    B -- "Anti-bot, certificate or rate limit" --> D["doubtful: visible"]
     C --> E{"3 failed days and<br/>14 days down?"}
     E -- No --> V["Still visible"]
     E -- Yes --> H["Hidden until it answers again"]
@@ -72,11 +72,11 @@ flowchart TD
 | Status | Meaning | Hidden on the site? |
 |---|---|---|
 | `ok` | Answers normally | No |
-| `restringido` (restricted) | 401, 403, login page or regional block | Yes, at once |
-| `caido` (down) | No answer, or an error | After 3 failed checks on different days and at least 14 days down |
-| `dudoso` (doubtful) | Anti-bot challenge, invalid certificate or rate limit | No |
+| `restricted` | 401, 403, login page or regional block | Yes, at once |
+| `down` | No answer, or an error | After 3 failed checks on different days and at least 14 days down |
+| `doubtful` | Anti-bot challenge, invalid certificate or rate limit | No |
 
-Nothing is deleted from the CSV: a hidden receiver returns when it answers again. Checks run from GitHub's servers, so a regional block there may not affect you. Each run rewrites the [link status report](https://github.com/jamm87/sdr-repo/issues?q=is%3Aissue+label%3Ainforme-enlaces).
+Nothing is deleted from the CSV: a hidden receiver returns when it answers again. Checks run from GitHub's servers, so a regional block there may not affect you. Each run rewrites the [link status report](https://github.com/jamm87/sdr-repo/issues?q=is%3Aissue+label%3Alink-report).
 
 ## Run it locally
 
@@ -85,48 +85,46 @@ You need Python 3 and nothing else.
 ```bash
 git clone https://github.com/jamm87/sdr-repo.git
 cd sdr-repo
-python3 scripts/csv_a_json.py      # builds data/receptores.json
+python3 scripts/csv_to_json.py      # builds data/receivers.json
 python3 -m http.server 8000        # then open http://localhost:8000
 ```
 
 | Command | What it does |
 |---|---|
-| `python3 scripts/validar_datos.py` | Checks the CSV format and lists issues by line |
-| `python3 scripts/verificar_enlaces.py` | Checks every link (takes several minutes) |
-| `python3 scripts/informe_enlaces.py` | Prints the link status report |
-| `python3 scripts/generar_zonas.py` | Rebuilds the time zone to country table (needs `tzdata`) |
+| `python3 scripts/validate_data.py` | Checks the CSV format and lists issues by line |
+| `python3 scripts/check_links.py` | Checks every link (takes several minutes) |
+| `python3 scripts/link_report.py` | Prints the link status report |
+| `python3 scripts/build_timezones.py` | Rebuilds the time zone to country table (needs `tzdata`) |
 
 ## Project layout
 
 ```text
 index.html               The page
 assets/                  Styles, app, translations and logo
-data/receptores.csv      Receivers: the only data file edited by hand
-data/estado_enlaces.csv  Link status, generated
-data/receptores.json     What the site loads, generated
+data/receivers.csv      Receivers: the only data file edited by hand
+data/link_status.csv  Link status, generated
+data/receivers.json     What the site loads, generated
 scripts/                 Python tools, standard library only
 docs/                    Data review notes and images
 .github/workflows/       Publish, check links, validate data
 ```
 
-File, column and variable names are in Spanish, the language the project was written in.
-
 ### Data columns
 
 | Column | Content |
 |---|---|
-| `nombre` | Receiver title, as published by the source |
-| `enlace` | Receiver URL |
-| `pais`, `localidad` | Declared country (in English) and place |
-| `tipo` | `WebSDR`, `KiwiSDR` or `OpenWebRX` |
-| `bandas` | `VLF, LF, MF, HF, VHF, UHF, SHF`, comma-separated |
-| `frecuencias` | Ranges in MHz, separated by `; ` |
+| `name` | Receiver title, as published by the source |
+| `url` | Receiver URL |
+| `country`, `place` | Declared country (in English) and place |
+| `type` | `WebSDR`, `KiwiSDR` or `OpenWebRX` |
+| `bands` | `VLF, LF, MF, HF, VHF, UHF, SHF`, comma-separated |
+| `frequencies` | Ranges in MHz, separated by `; ` |
 | `locator` | Maidenhead grid square |
 | `lat`, `lon` | Decimal degrees, empty if unknown |
-| `en_websdr_org` | Listed on websdr.org: `Sí` (yes) or `No` |
-| `fuente` | Where the row comes from |
+| `on_websdr_org` | Listed on websdr.org: `Yes` or `No` |
+| `source` | Where the row comes from |
 
-Known data issues are in [`docs/REVISION_DATOS.md`](docs/REVISION_DATOS.md).
+Known data issues are in [`docs/DATA_REVIEW.md`](docs/DATA_REVIEW.md).
 
 ## Contributing
 
