@@ -41,7 +41,7 @@ MAX_BYTES = 200_000         # enough to recognize the page
 THREADS = 32                 # links checked at the same time
 PER_IP = 8                   # of which, at most this many on the same IP address
 RETRY_PAUSE = 60             # seconds before trying again the links that failed
-GIVE_UP = 15                 # failures in a row on one IP address that end its retry
+GIVE_UP = 40                 # tries on one IP address after which, if most failed, the rest are skipped
 SHARED = 20                  # links behind one IP address to judge it as a group
 MASS_FAILURE = 0.25          # share of failed links that makes a group inconclusive
 
@@ -127,26 +127,30 @@ def failed(result):
     return (status == "down" and not code) or code == "403"
 
 
-def check_all(urls, ips, give_up=None):
-    """Check the links, with at most PER_IP at a time on each address and each host in series."""
+def check_all(urls, ips):
+    """Check the links, with at most PER_IP at a time on each address and each host in series.
+
+    If most of the first GIVE_UP links on an address fail, the rest of its links are left out.
+    """
     by_ip = defaultdict(lambda: defaultdict(list))
     for u in urls:
         by_ip[ips[u]][urllib.parse.urlsplit(u).netloc.lower()].append(u)
     lanes = []
     for hosts in by_ip.values():
         hosts = list(hosts.values())
-        in_a_row = [0]   # shared by the lanes of this address
-        lanes += [(sum(hosts[n::PER_IP], []), in_a_row) for n in range(min(PER_IP, len(hosts)))]
+        tally = Counter()   # shared by the lanes of this address
+        lanes += [(sum(hosts[n::PER_IP], []), tally) for n in range(min(PER_IP, len(hosts)))]
     lanes.sort(key=lambda lane: -len(lane[0]))
 
     def run(lane):
-        batch, in_a_row = lane
+        batch, tally = lane
         done = {}
         for u in batch:
-            if give_up and in_a_row[0] >= give_up:
+            if tally["tries"] >= GIVE_UP and tally["failures"] > tally["tries"] / 2:
                 break
             done[u] = check(u)
-            in_a_row[0] = in_a_row[0] + 1 if failed(done[u]) else 0
+            tally["tries"] += 1
+            tally["failures"] += failed(done[u])
         return done
 
     results = {}
@@ -190,19 +194,21 @@ def main():
 
     with cf.ThreadPoolExecutor(THREADS) as ex:
         ips = dict(zip(urls, ex.map(address, urls)))
-    results = check_all(urls, ips)
+    # A skipped link counts as a failure until the second try; its group decides in the end.
+    results = dict.fromkeys(urls, ("down", "", "not checked: its server is not answering"))
+    results.update(check_all(urls, ips))
     again = [u for u in urls if failed(results[u])]
     if again:
         print(f"{len(again)} links failed: trying again in {RETRY_PAUSE} s")
         time.sleep(RETRY_PAUSE)
-        results.update(check_all(again, ips, give_up=GIVE_UP))
+        results.update(check_all(again, ips))
     unknown = inconclusive(results, ips)
 
-    counts = Counter(r[0] for r in results.values())
-    print(f"{len(urls)} links: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    counts = Counter(r[0] for u, r in results.items() if u not in unknown)
+    print(f"{len(urls)} links, {len(unknown)} inconclusive: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
 
     # If almost everything fails, the problem is the network of the checker, not the receivers.
-    if len(urls) > 50 and counts["ok"] < len(urls) * 0.3:
+    if len(urls) > 50 and counts["ok"] < (len(urls) - len(unknown)) * 0.3:
         raise SystemExit("Less than 30% answer correctly: nothing is saved (network problem?).")
     if args.limit:
         return

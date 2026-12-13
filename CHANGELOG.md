@@ -256,7 +256,7 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Found:** about 490 receivers on `proxy.kiwisdr.com` were marked as down on 7 and 13 December, and answered ten minutes later. All 735 links there share one IP address. On 30 November most of GitHub's network access failed and 1,512 links were marked as down.
 - **Request:** fix it, so that working receivers are not hidden.
 - **Done:**
-  - At most 8 links at a time on the same IP address, and a second try for those that fail.
+  - At most 8 links at a time on the same IP address, and a second try for those that fail. If most of the first 40 fail, the rest are skipped, so that the run does not take an hour.
   - If more than 25% of the links on a shared IP address fail together, or of all the other servers, they keep their previous result and date. They do not add failures or get hidden.
   - The report says how many links keep an earlier result.
   - Restored the Spanish pattern for closed pages («acceso restringido»), broken when the code moved to English. It had not changed any result.
