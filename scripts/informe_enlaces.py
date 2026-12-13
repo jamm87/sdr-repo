@@ -37,7 +37,7 @@ def main():
     anterior = leer(args.anterior)
     with ORIGEN.open(encoding="utf-8-sig", newline="") as f:
         nombres = {r["enlace"].strip(): (r["nombre"], r["pais"]) for r in csv.DictReader(f)}
-    ocultar = ocultos()
+    ocultar = ocultos(estado)
 
     def fila(u, r):
         nombre, pais = nombres.get(u, ("", ""))

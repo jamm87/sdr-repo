@@ -204,6 +204,13 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
   - Sale una sola vez por navegador; se vuelve a abrir con «cómo funciona», en el pie.
   - En teléfonos incluye el aviso de pantalla grande, para no enseñar dos mensajes.
 
+- Lienzo de Design: capturas nuevas con el estilo oscuro y dos pantallas de bienvenida (escritorio y móvil).
+
+### Arreglo de la verificación de enlaces
+- **Detectado:** la pasada automática del 10 de diciembre falló al preparar el informe y no guardó sus resultados.
+- **Causa:** al añadir la ficha cambió `ocultos()` en `csv_a_json.py`, pero no su uso en `informe_enlaces.py`.
+- **Hecho:** corregida la llamada.
+
 ---
 
 ## Pendiente o descartado
