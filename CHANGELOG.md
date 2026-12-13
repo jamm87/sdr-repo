@@ -188,6 +188,22 @@ Sitio publicado: https://jamm87.github.io/sdr-repo/
   - En los seis idiomas.
   - Lienzo de Design: capturas nuevas y dos pantallas más con la ficha (escritorio y móvil).
 
+### Estilo oscuro
+- **Petición:** aplicar el estilo de una guía de referencia («Dimension»): oscuro, paneles flotantes y botones en píldora.
+- **Hecho:**
+  - Fondo casi negro, paneles grafito con esquinas redondeadas, bordes de 1 px y sin sombras. Letras DM Sans y Geist.
+  - Cabecera flotante con un degradado de ámbar a cobalto detrás; es el único fondo de color.
+  - Mapa oscuro: los mismos mapas de OpenStreetMap, en gris e invertidos por CSS. Grupos de receptores en blanco.
+  - Lo que se aparta de la guía: se mantienen los tres colores por tipo de receptor, aclarados, porque son información; los textos grises son más claros para llegar a 4.5:1; y los tamaños siguen siendo de herramienta, no de portada.
+  - Entre 900 y 1100 px la lista no enseña la localidad, para que quepan los nombres.
+
+### Bienvenida
+- **Petición:** un modal con un pequeño onboarding al llegar a la web por primera vez.
+- **Hecho:**
+  - Qué es un receptor SDR y tres pasos: encontrar uno, mirar su ficha y escuchar. En los seis idiomas.
+  - Sale una sola vez por navegador; se vuelve a abrir con «cómo funciona», en el pie.
+  - En teléfonos incluye el aviso de pantalla grande, para no enseñar dos mensajes.
+
 ---
 
 ## Pendiente o descartado

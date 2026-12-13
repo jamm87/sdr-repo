@@ -6,12 +6,12 @@
   <title>Receptores SDR en línea — mapa y enlaces</title>
   <meta name="description" content="Mapa y listado de receptores SDR públicos (WebSDR, KiwiSDR, OpenWebRX) de todo el mundo.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Geist:wght@500&display=swap">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -78,6 +78,22 @@
       <button type="button" class="ficha-cerrar" data-i18n-attr="aria-label:cerrar,title:cerrar" aria-label="Cerrar"></button>
     </div>
     <div class="ficha-cuerpo" id="ficha-cuerpo"></div>
+  </dialog>
+
+  <dialog class="ficha bienvenida" id="bienvenida" aria-labelledby="bv-titulo">
+    <div class="bv-horizonte" aria-hidden="true"><img src="assets/logo.svg" alt="" width="56" height="56"></div>
+    <button type="button" class="ficha-cerrar" data-i18n-attr="aria-label:cerrar,title:cerrar" aria-label="Cerrar"></button>
+    <div class="bv-cuerpo">
+      <h2 id="bv-titulo" tabindex="-1" autofocus data-i18n="bv_titulo">Escucha la radio de todo el mundo desde el navegador</h2>
+      <p class="bv-intro" data-i18n="bv_intro">Un receptor SDR es una radio conectada a internet que se sintoniza a distancia. Aquí tienes los públicos, sin instalar nada.</p>
+      <ol class="pasos">
+        <li><div><strong data-i18n="bv_1">Encuentra uno</strong><p data-i18n="bv_1t">El mapa y la lista empiezan por tu país. Filtra por país, tipo o banda.</p></div><span class="paso-n" aria-hidden="true">01</span></li>
+        <li><div><strong data-i18n="bv_2">Mira su ficha</strong><p data-i18n="bv_2t">Pulsa un nombre de la lista o un punto del mapa para ver sus frecuencias y si responde.</p></div><span class="paso-n" aria-hidden="true">02</span></li>
+        <li><div><strong data-i18n="bv_3">Ponte a escuchar</strong><p data-i18n="bv_3t">«Abrir el receptor» lo abre en otra pestaña. Elige allí la frecuencia.</p></div><span class="paso-n" aria-hidden="true">03</span></li>
+      </ol>
+      <p class="bv-movil" id="bv-movil" hidden><strong data-i18n="aviso_titulo">Mejor en pantalla grande.</strong> <span data-i18n="aviso">Los receptores SDR se manejan mal en un móvil; para escuchar, usa un ordenador o una tableta.</span></p>
+      <button type="button" class="boton-principal" id="bv-empezar" data-i18n="bv_empezar">Empezar</button>
+    </div>
   </dialog>
 
   <footer class="pie" id="pie">

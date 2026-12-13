@@ -50,7 +50,10 @@
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(mapa);
-  const grupo = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 45 });
+  const grupo = L.markerClusterGroup({
+    chunkedLoading: true, maxClusterRadius: 45,
+    spiderLegPolylineOptions: { weight: 1.5, color: "#c2c2c2", opacity: 0.8 },   // visibles sobre el mapa oscuro
+  });
   mapa.addLayer(grupo);
 
   // Nombre accesible para los grupos de marcadores (Leaflet solo pinta el número).
@@ -456,12 +459,31 @@
     matchMedia("(pointer: coarse) and (max-width: 600px)").matches;
   let avisoVisto = false;
   try { avisoVisto = localStorage.getItem("aviso-movil") === "1"; } catch (e) { /* sin almacenamiento */ }
-  if (esTelefono && !avisoVisto) $("aviso-movil").hidden = false;
   $("aviso-movil-cerrar").addEventListener("click", () => {
     $("aviso-movil").hidden = true;
     try { localStorage.setItem("aviso-movil", "1"); } catch (e) { /* sin almacenamiento */ }
     $("f-texto").focus();
   });
+
+  /* ---------- Bienvenida ---------- */
+  // Solo en la primera visita; se vuelve a ver desde el pie. En teléfonos lleva dentro el aviso de pantalla
+  // grande, para no enseñar dos mensajes. Sin almacenamiento no se abre sola: saldría en cada visita.
+  const bienvenida = $("bienvenida");
+  let bienvenidaVista = true;
+  try { bienvenidaVista = localStorage.getItem("bienvenida") === "1"; } catch (e) { /* sin almacenamiento */ }
+  $("bv-movil").hidden = !esTelefono;
+  bienvenida.addEventListener("click", (e) => {
+    if (e.target === bienvenida || e.target.closest("button")) bienvenida.close();
+  });
+  bienvenida.addEventListener("close", () => {
+    try {
+      localStorage.setItem("bienvenida", "1");
+      if (esTelefono) localStorage.setItem("aviso-movil", "1");
+    } catch (e) { /* sin almacenamiento */ }
+  });
+  $("ver-bienvenida").addEventListener("click", () => bienvenida.showModal());
+  if (!bienvenidaVista) bienvenida.showModal();
+  else if (esTelefono && !avisoVisto) $("aviso-movil").hidden = false;
 
   /* ---------- Ficha del receptor ---------- */
   // Diálogo modal: enlaces arriba, mapa pequeño y todos los datos. Escape o el fondo la cierran.
