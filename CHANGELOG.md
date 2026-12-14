@@ -307,5 +307,5 @@ Live site: https://jamm87.github.io/sdr-repo/
 ## 2026-12-14: new logo
 
 - **Request:** replace the logo; research the SDR world and propose 8 options. Chosen: "passband".
-- **Done:** `assets/logo.svg` is now a spectrum peak framed by the tuning passband, in the site's violet. Used as favicon, header logo and welcome image. `assets/social.png` still shows the old logo.
-- Commit: New logo: passband.
+- **Done:** `assets/logo.svg` is now a spectrum peak framed by the tuning passband, in the site's violet. Used as favicon, header logo and welcome image. `assets/social.png` rebuilt with the new logo (source updated in `docs/images/social.html`).
+- Commits: New logo: passband; Social card with the new logo.
