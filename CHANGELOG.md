@@ -303,3 +303,9 @@ Live site: https://jamm87.github.io/sdr-repo/
   - The welcome dialog no longer opens by itself on phones and small screens, so it does not cover the page for visitors coming from a search.
   - `robots.txt` is generated but has no effect while the site lives under a path of `github.io`.
 - Commit: SEO phase 1: a page per language, sitemap and social cards.
+
+## 2026-12-14: new logo
+
+- **Request:** replace the logo; research the SDR world and propose 8 options. Chosen: "passband".
+- **Done:** `assets/logo.svg` is now a spectrum peak framed by the tuning passband, in the site's violet. Used as favicon, header logo and welcome image. `assets/social.png` still shows the old logo.
+- Commit: New logo: passband.
