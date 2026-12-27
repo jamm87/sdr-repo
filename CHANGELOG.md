@@ -292,6 +292,14 @@ Live site: https://jamm87.github.io/sdr-repo/
   - The header is slightly translucent, so the threads show faintly through it; its text keeps a contrast of at least 4.5:1.
   - New social card and README screenshots.
 
+### Cascada palette
+- **Request:** research the colors of radio and SDR sites and propose justified palettes; the user chose "Cascada".
+- **Done:**
+  - Colors taken from the SDR waterfall (KiwiSDR, WebSDR): the threads now go navy, blue, cyan, mint, yellow, orange and red.
+  - Neutrals with a slight blue tint (background `#070a12`, panels `#111624`); text and controls keep their contrast.
+  - Dot colors: WebSDR yellow, KiwiSDR cyan, OpenWebRX coral (all above 6.5:1 against the map).
+  - The line under the details title glows cyan instead of violet. New social card and README screenshots.
+
 ---
 
 ## Pending
