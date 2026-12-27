@@ -285,6 +285,13 @@ Live site: https://jamm87.github.io/sdr-repo/
   - On medium screens the clear button moves next to the filters and saves a row; on phones it takes the full width.
   - The details and the map popup still say whether a receiver is on websdr.org.
 
+### Thread style
+- **Request:** apply the style of a reference image (wavy colored lines), keeping the dark site.
+- **Done:**
+  - Wavy threads in cream, orange, red and blue behind the header and at the top of the welcome dialog (`assets/threads.svg`, `assets/threads-welcome.svg`), instead of the amber to cobalt gradient.
+  - The header is slightly translucent, so the threads show faintly through it; its text keeps a contrast of at least 4.5:1.
+  - New social card and README screenshots.
+
 ---
 
 ## Pending
