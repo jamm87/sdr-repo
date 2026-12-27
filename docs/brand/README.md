@@ -141,3 +141,34 @@ Files for each option:
 - **Syntonia** (Marconi's "syntonic" tuning): nice story, but every domain taken.
 - **Ondamundi / Bandamundi**: too close to Dialmundi; *onda* clashes with Spanish broadcaster Onda Cero.
 - **Skywave, Openband, Ether**: existing brands (C. Crane SkyWave radio, OpenBand ISP, Ether cryptocurrency).
+
+## Round 2
+
+The user liked **SDR Atlas** (and considered **SDR Repo**) but none of the round 1 logos. The name must make clear that the site is a collection of links to SDR receivers around the world.
+
+### SDR Atlas or SDR Repo
+
+| | SDR Atlas | SDR Repo |
+|---|---|---|
+| Says "a collection of receivers from around the world" | Yes: an atlas is a book of maps of the world | Yes, but "repo" mostly says "code repository" |
+| Domains (2026-12-27) | `.net` free; `.com` and `.org` taken | `.com`, `.net`, `.org` all free |
+| Clashes | DX Atlas (ham radio map program) | None as a name. "SDR" is also the Stanford Digital Repository. People may expect SDR software to download (GitHub repos of SDR code). |
+| In the six languages | Atlas is the same word in es, en, fr; *atlante* in it; SDR アトラス, SDR 地图集 | "Repo" is tech slang: clear in en, less so in es, fr, it; リポジトリ and 仓库 read as software |
+| Matches the repository name | No | Yes (`sdr-repo`) |
+
+Either way, the tagline should say what the site is, for example "directorio de receptores del mundo" or "enlaces a receptores del mundo". **Recommendation: SDR Atlas** with `sdratlas.net`; SDR Repo is the fallback if a `.com` matters.
+
+### Six new logo directions
+
+![Round 2 preview](r2/preview.png)
+
+Flatter than round 1: white shapes with one or two "Cascada" colors and no gradients. Files are in `r2/` (`<name>.svg`, `<name>-app-icon.svg`, `png/`), drawn by `src/make_svgs_r2.py` and rendered with `src/raster_r2.html`.
+
+| | Direction | Idea | At 16 px |
+|---|---|---|---|
+| A | Peak A | The A of "Atlas" is a signal peak over the noise floor, with waterfall rows below | Good |
+| B | Index grid | A catalogue: one tile per receiver, the bright ones are signals | Very good, but close to an "apps" icon |
+| C | Open atlas | A book: one page is a waterfall, the other a peak | Fair: busy |
+| D | Pins | Many receivers on the map, in the three marker colors | Good |
+| E | Link | A collection of links | Good, but it is the generic "link" icon |
+| F | Dot globe | The world in dots; the lit ones are receivers | Fair: dots blur |
