@@ -330,3 +330,11 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Request:** on iPhone, in "Map and list", the map covered the sticky view selector while scrolling (screen recording).
 - **Done:** the map gets its own stacking context (`position: relative; z-index: 0`), so Leaflet's panes stay under the selector; its height uses `svh` so it does not change while Safari's bars hide and show.
 - Commit: Mobile: map under the sticky view selector.
+
+## 2026-12-28: quick SEO improvements
+
+- **Request:** apply the quick wins of the SEO audit.
+- **Done:**
+  - Longer page titles and descriptions that name WebSDR, KiwiSDR and OpenWebRX, in the six languages.
+  - "About SDR receivers" block in the footer with an introduction and four questions, closed by default, in the six languages.
+- Commit: SEO: descriptive titles and FAQ block.
