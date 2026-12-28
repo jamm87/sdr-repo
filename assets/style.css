@@ -156,7 +156,10 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .language:hover { background-color: var(--hover); }
-@media (max-width: 400px) { .brand-sub { display: none; } }   /* keeps the selector next to the logo */
+/* The tagline gives way first: it shortens with an ellipsis and hides on phones, so the selector stays next to the logo */
+.bar h1, .brand { min-width: 0; }
+.brand-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .brand-sub { display: none; } }
 
 /* Filter toolbar */
 .filters {
