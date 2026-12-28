@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SDR Skin</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>SDR Skin</h1>
+    <p id="status" role="status">Checking this tab…</p>
+
+    <button id="toggle" type="button" aria-pressed="true">Skin on</button>
+
+    <div id="site" hidden>
+      <p class="hint">Is this a KiwiSDR, OpenWebRX or WebSDR receiver? Turn the skin on for it.</p>
+      <button id="once" type="button">Try on this tab</button>
+      <button id="always" type="button" class="primary">Always on this site</button>
+    </div>
+    <button id="forget" type="button" hidden>Stop running on this site</button>
+
+    <p class="hint small">Works on top of the receiver: it never changes the receiver's settings, audio or data. No tracking.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

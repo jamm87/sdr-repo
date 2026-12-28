@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9, user-scalable=no">
+<title>Mock OpenWebRX (dev test bed)</title>
+<!--
+  Development test bed: a minimal copy of the OpenWebRX+ DOM that SDR Skin
+  hooks into, so the real content script can be tried from a local server
+  (python -m http.server, then open /dev/mock-owrx.html). Not shipped.
+-->
+<link rel="stylesheet" href="../src/page.css">
+<style>
+  body { margin: 0; height: 100vh; background: linear-gradient(#1b3a8f 0 45%, #6fb7c9 45%); font: 13px sans-serif; color: #ddd; }
+  #webrx-top-container { height: 70px; background: #333; color: #aaa; padding: 8px; text-align: center; }
+  #openwebrx-panel-receiver { position: fixed; right: 8px; bottom: 8px; width: 260px; padding: 8px; background: #575757; border-radius: 12px; }
+  .openwebrx-modes-grid { display: flex; flex-wrap: wrap; gap: 3px; }
+  .openwebrx-button { padding: 3px 6px; background: #373737; cursor: pointer; }
+  .openwebrx-button.highlighted { color: #ff0; }
+  .webrx-actual-freq { font-size: 20px; color: #fff; }
+</style>
+</head>
+<body>
+<div id="webrx-top-container">Mock receiver — test bed</div>
+<div id="openwebrx-panel-receiver" class="openwebrx-panel">
+  <div class="webrx-actual-freq"><div><span>145,6000</span> MHz</div><div class="input-group" style="display:none"><input type="number" step="any"><select><option value="0">Hz</option><option value="3">kHz</option><option value="6" selected>MHz</option></select></div></div>
+  <select id="openwebrx-sdr-profiles-listbox"><option>RTL-SDR 145 MHz</option><option>RTL-SDR 433 MHz</option></select>
+  <div class="openwebrx-modes-grid"></div>
+  <input id="openwebrx-panel-volume" type="range" min="0" max="150" value="100">
+  <input class="openwebrx-squelch-slider" type="range" min="-150" max="0" value="-50">
+  <div class="openwebrx-button openwebrx-square-button" onclick="zoomInOneStep()">+</div>
+  <div class="openwebrx-button openwebrx-square-button" onclick="zoomOutOneStep()">-</div>
+</div>
+<div id="openwebrx-panel-log" class="openwebrx-panel" style="position:fixed;left:8px;bottom:8px;width:420px;height:120px">log</div>
+<script>
+  // Behaves like the real page closely enough for the adapter.
+  const modes = ['nfm:FM','wfm:WFM','am:AM','lsb:LSB','usb:USB','cw:CW','sam:SAM','bcfm:BCFM','iq:IQ','dmr:DMR','dstar:D-Star','nxdn:NXDN','ysf:YSF','p25:P25','tetra:TETRA','drm:DRM','dab:DAB','hdr:HDR'];
+  let freq = 145600000, mod = 'nfm';
+  const grid = document.querySelector('.openwebrx-modes-grid');
+  const sync = () => {
+    location.hash = `freq=${freq},mod=${mod}`;
+    document.querySelector('.webrx-actual-freq span').textContent = (freq / 1e6).toFixed(4).replace('.', ',');
+    grid.querySelectorAll('[data-modulation]').forEach((b) => b.classList.toggle('highlighted', b.dataset.modulation === mod));
+  };
+  for (const m of modes) {
+    const [id, label] = m.split(':');
+    const b = document.createElement('div');
+    b.className = 'openwebrx-button openwebrx-demodulator-button'; b.dataset.modulation = id; b.textContent = label;
+    b.addEventListener('click', () => { mod = id; sync(); });
+    grid.appendChild(b);
+  }
+  const box = document.querySelector('.webrx-actual-freq');
+  box.firstElementChild.addEventListener('click', () => { box.querySelector('.input-group').style.display = ''; });
+  box.querySelector('input').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const unit = +box.querySelector('select').value;
+    freq = Math.round(parseFloat(e.target.value) * 10 ** unit);
+    box.querySelector('.input-group').style.display = 'none';
+    sync();
+  });
+  function zoomInOneStep() {} function zoomOutOneStep() {}
+  sync();
+</script>
+<script src="../src/content.js"></script>
+</body>
+</html>

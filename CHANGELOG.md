@@ -300,6 +300,13 @@ Live site: https://jamm87.github.io/sdr-repo/
   - Dot colors: WebSDR yellow, KiwiSDR cyan, OpenWebRX coral (all above 6.5:1 against the map).
   - The line under the details title glows cyan instead of violet. New social card and README screenshots.
 
+### Everything in the repository
+- **Request:** move all the local work into the repository and stop working locally.
+- **Done:**
+  - `sdr-skin/`: the SDR Skin Chrome extension, until now only in a local folder.
+  - `scripts/screenshots.py`: the screenshot script used for the README images and the design review.
+  - `.claude/launch.json` for the local preview server; `_shots/` ignored.
+
 ---
 
 ## Pending
