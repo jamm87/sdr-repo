@@ -172,3 +172,24 @@ Flatter than round 1: white shapes with one or two "Cascada" colors and no gradi
 | D | Pins | Many receivers on the map, in the three marker colors | Good |
 | E | Link | A collection of links | Good, but it is the generic "link" icon |
 | F | Dot globe | The world in dots; the lit ones are receivers | Fair: dots blur |
+
+## Chosen direction: SDR Atlas with the dot globe
+
+The user chose direction F (dot globe). This is the refined version.
+
+![Dot globe preview](globe/preview.png)
+
+- **Sphere**: the dots are spread evenly over a sphere (Fibonacci lattice) and drawn in orthographic projection, centred on the Atlantic and tilted to show the north. Dots shrink toward the edge, so it reads as a globe, not a flat disc.
+- **Receivers**: four dots are lit in "Cascada" colors where receivers cluster: Europe (yellow), eastern North America (cyan), South America (orange) and southern Africa (mint).
+- **Ring**: white, so the shape holds on any tab bar (19.8:1 against `#070a12`). The lit colors are 8.4:1 or more; the grey dots (`#6b7bb0`) are texture only.
+
+Files in `globe/`, drawn by `src/make_globe.py` and rendered with `src/raster_globe.html`:
+
+| File | Use |
+|---|---|
+| `sdr-atlas.svg` | Mark on a 32-unit grid: header (24 px) and SVG favicon |
+| `sdr-atlas-16.svg` | 16 px favicon hinted by hand: grey dots are single pixels, receivers are 2×2 squares |
+| `sdr-atlas-app-icon.svg` | 180 px app icon (full bleed): finer dots and a halo on each receiver |
+| `png/` | Renders at 16, 24, 32 and 180 px |
+
+Proposed taglines (to add to `assets/i18n.js` as `brand_sub` when the name is adopted): es "directorio de receptores del mundo", en "world directory of online receivers", fr "annuaire mondial des récepteurs en ligne", it "elenco mondiale dei ricevitori online", zh "全球在线接收机目录", ja "世界のオンライン受信機ディレクトリ".
