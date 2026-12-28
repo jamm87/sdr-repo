@@ -324,3 +324,9 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Request:** replace the logo; research the SDR world and propose 8 options. Chosen: "passband".
 - **Done:** `assets/logo.svg` is now a spectrum peak framed by the tuning passband, in the cyan of the waterfall palette (`--glow`). Used as favicon, header logo and welcome image. `assets/social.png` rebuilt with the new logo (source updated in `docs/images/social.html`).
 - Commits: New logo: passband; Social card with the new logo.
+
+## 2026-12-28: map over the view selector on phones
+
+- **Request:** on iPhone, in "Map and list", the map covered the sticky view selector while scrolling (screen recording).
+- **Done:** the map gets its own stacking context (`position: relative; z-index: 0`), so Leaflet's panes stay under the selector; its height uses `svh` so it does not change while Safari's bars hide and show.
+- Commit: Mobile: map under the sticky view selector.
