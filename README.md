@@ -2,7 +2,7 @@
 
 <img src="assets/logo.svg" width="88" alt="">
 
-# Online SDR Receivers
+# SDR Atlas
 
 **A world map and directory of public software-defined radio receivers you can tune from your browser.**
 

@@ -18,6 +18,10 @@ Static directory of public SDR receivers (WebSDR, KiwiSDR, OpenWebRX) with a map
 - `CHANGELOG.md`: changes since the start. Every change adds its entry (request, what was done and commit).
 - `docs/DATA_REVIEW.md`: known data issues, awaiting a decision.
 - `LICENSE.md`: PolyForm Noncommercial 1.0.0. Free use, no commercial use.
+- `docs/brand/`: the name and logo study (SDR Atlas, dot globe).
+- `scripts/screenshots.py`: README images and design-review screenshots with headless Chrome (needs `pip install websocket-client`); writes to `_shots/` (not committed).
+- `sdr-skin/`: SDR Skin, a Chrome extension (Manifest V3) that makes KiwiSDR, OpenWebRX and WebSDR pages more usable and accessible. Separate from the site, not published by Pages. Its own `README.md` has the audit, the design and the install steps; `dev/mock-owrx.html` tests it without a real receiver.
+- `.claude/launch.json`: local preview server (`python -m http.server 8000` from the repo root).
 
 ## CSV columns (in this order)
 

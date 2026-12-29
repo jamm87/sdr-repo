@@ -300,6 +300,13 @@ Live site: https://jamm87.github.io/sdr-repo/
   - Dot colors: WebSDR yellow, KiwiSDR cyan, OpenWebRX coral (all above 6.5:1 against the map).
   - The line under the details title glows cyan instead of violet. New social card and README screenshots.
 
+### Everything in the repository
+- **Request:** move all the local work into the repository and stop working locally.
+- **Done:**
+  - `sdr-skin/`: the SDR Skin Chrome extension, until now only in a local folder.
+  - `scripts/screenshots.py`: the screenshot script used for the README images and the design review.
+  - `.claude/launch.json` for the local preview server; `_shots/` ignored.
+
 ---
 
 ## Pending
@@ -330,6 +337,18 @@ Live site: https://jamm87.github.io/sdr-repo/
 - **Request:** on iPhone, in "Map and list", the map covered the sticky view selector while scrolling (screen recording).
 - **Done:** the map gets its own stacking context (`position: relative; z-index: 0`), so Leaflet's panes stay under the selector; its height uses `svh` so it does not change while Safari's bars hide and show.
 - Commit: Mobile: map under the sticky view selector.
+
+## 2026-12-28: new name and logo, "SDR Atlas"
+
+- **Request:** an in-depth naming and logo study (3 names, 3 logos), then a second round of logos. Chosen: the name "SDR Atlas" and the dot globe.
+- **Done:**
+  - The study, with competitors, domain checks, the rounds of logos and their sources, is in `docs/brand/`.
+  - `assets/logo.svg` is a globe of dots inside a white ring; four lit dots in the waterfall colors are receivers. Used in the header and the welcome dialog.
+  - New `assets/favicon.svg`: a 16 px version drawn to the pixel grid. New `assets/apple-touch-icon.png` (180 px).
+  - The brand is "SDR Atlas" in the six languages, with a tagline that says what the site is ("directorio de receptores del mundo"…); the page titles start with "SDR Atlas". `og:site_name` and JSON-LD follow from the brand.
+  - The tagline in the header shortens with an ellipsis when space runs out and hides below 480 px, so the language selector stays in place.
+  - `assets/social.png` rebuilt (source in `docs/images/social.html`); README title updated.
+- Commit: Rename to SDR Atlas with the dot globe logo.
 
 ## 2026-12-28: quick SEO improvements
 

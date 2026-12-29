@@ -1,0 +1,134 @@
+/*
+ * SDR Skin — page-level styles.
+ * Every rule is scoped to html.sdrskin-on, so turning the skin off restores
+ * the receiver's own look at once. Canvases (waterfall, spectrum) are never
+ * restyled.
+ */
+
+/* ---------- All platforms ---------- */
+html.sdrskin-on :focus-visible {
+  outline: 3px solid #ffe34a !important;
+  outline-offset: 2px !important;
+}
+html.sdrskin-on.sdrskin-simple [data-sdrskin-clutter] { display: none !important; }
+/* The deck replaces the receiver's own control panel unless the person asks for it. */
+html.sdrskin-on:not(.sdrskin-native) [data-sdrskin-native] { display: none !important; }
+
+/* ---------- KiwiSDR ---------- */
+/* Top bar: grey-on-grey text (2.7:1) becomes light-on-dark. */
+html.sdrskin-on.sdrskin-kiwi #id-top-container,
+html.sdrskin-on.sdrskin-kiwi #id-top-bar-background {
+  background: #070a12 !important;
+  opacity: 1 !important;
+}
+html.sdrskin-on.sdrskin-kiwi #id-top-bar,
+html.sdrskin-on.sdrskin-kiwi #id-top-bar * { color: #e8ecf7 !important; }
+html.sdrskin-on.sdrskin-kiwi #id-top-bar a { color: #19c6ff !important; }
+/* Control panel: darker surface, rounded, clearer selected mode. */
+html.sdrskin-on.sdrskin-kiwi #id-control {
+  background: rgba(7, 10, 18, .94) !important;
+  border: 1px solid rgba(25, 198, 255, .35) !important;
+  border-radius: 8px !important;
+}
+html.sdrskin-on.sdrskin-kiwi #id-control .class-button {
+  border-radius: 8px !important;
+  min-height: 28px;
+  background: #0b1f7a !important;
+  color: #fff !important;
+}
+html.sdrskin-on.sdrskin-kiwi #id-control .class-button[style*="lime"] {
+  background: #7dffd2 !important;
+  color: #070a12 !important;
+  font-weight: 700;
+}
+html.sdrskin-on.sdrskin-kiwi #id-control select,
+html.sdrskin-on.sdrskin-kiwi #id-control input[type="text"] {
+  border-radius: 8px !important;
+}
+html.sdrskin-on.sdrskin-kiwi #id-freq-input {
+  font-family: ui-monospace, Consolas, monospace !important;
+  font-size: 18px !important;
+}
+html.sdrskin-on.sdrskin-kiwi.sdrskin-simple #id-control { opacity: .97; }
+
+/* ---------- OpenWebRX / OpenWebRX+ ---------- */
+html.sdrskin-on.sdrskin-owrx .openwebrx-panel {
+  background-color: rgba(7, 10, 18, .94) !important;
+  border: 1px solid rgba(25, 198, 255, .35) !important;
+  border-radius: 8px !important;
+  color: #e8ecf7 !important;
+}
+/* Section headings were grey on grey (3.1:1). */
+html.sdrskin-on.sdrskin-owrx .openwebrx-section-divider,
+html.sdrskin-on.sdrskin-owrx .webrx-mouse-freq,
+html.sdrskin-on.sdrskin-owrx .openwebrx-panel-line { color: #c9d3ea !important; }
+html.sdrskin-on.sdrskin-owrx .openwebrx-button {
+  border-radius: 8px !important;
+  min-height: 32px;
+  background: #0b1f7a !important;
+  color: #fff !important;
+}
+html.sdrskin-on.sdrskin-owrx .openwebrx-button.highlighted {
+  background: #7dffd2 !important;
+  color: #070a12 !important;
+}
+html.sdrskin-on.sdrskin-owrx .webrx-actual-freq { color: #7dffd2 !important; }
+html.sdrskin-on.sdrskin-owrx #webrx-top-container { background: #070a12 !important; }
+
+/* ---------- WebSDR (PA3FWM) ---------- */
+html.sdrskin-on.sdrskin-websdr body {
+  background: #070a12 !important;
+  color: #e8ecf7 !important;
+}
+html.sdrskin-on.sdrskin-websdr body :is(div, td, table, span, p, b, font, center, form, label):not([id^="wf"]):not([id^="wf"] *):not(#waterfalls):not(#waterfalls *) {
+  background-color: transparent !important;
+  color: #e8ecf7 !important;
+}
+html.sdrskin-on.sdrskin-websdr a { color: #19c6ff !important; }
+html.sdrskin-on.sdrskin-websdr :is(input[type="button"], input[type="submit"], button) {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #0b1f7a !important;
+  color: #fff !important;
+  border: 1px solid rgba(25, 198, 255, .45) !important;
+  font-size: 15px;
+}
+html.sdrskin-on.sdrskin-websdr :is(input[type="text"], input:not([type]), select) {
+  min-height: 36px;
+  border-radius: 8px;
+  background: #0e1530 !important;
+  color: #fff !important;
+  border: 1px solid rgba(25, 198, 255, .45) !important;
+  padding: 0 8px;
+}
+html.sdrskin-on.sdrskin-websdr input[name="frequency"] {
+  font: 700 20px ui-monospace, Consolas, monospace !important;
+  color: #7dffd2 !important;
+}
+html.sdrskin-on.sdrskin-websdr :is(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  accent-color: #19c6ff;
+}
+html.sdrskin-on.sdrskin-websdr input[type="range"] { accent-color: #19c6ff; }
+html.sdrskin-on.sdrskin-websdr iframe { background: #fff; border-radius: 8px; }
+
+/* ---------- High contrast (page) ---------- */
+html.sdrskin-on.sdrskin-hc.sdrskin-kiwi #id-control,
+html.sdrskin-on.sdrskin-hc.sdrskin-owrx .openwebrx-panel {
+  background: #000 !important;
+  border: 2px solid #ffe34a !important;
+}
+html.sdrskin-on.sdrskin-hc :is(.class-button, .openwebrx-button, input[type="button"], button),
+html.sdrskin-on.sdrskin-hc.sdrskin-kiwi #id-control .class-button {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+}
+html.sdrskin-on.sdrskin-hc :is(.class-button[style*="lime"], .openwebrx-button.highlighted),
+html.sdrskin-on.sdrskin-hc.sdrskin-kiwi #id-control .class-button[style*="lime"] {
+  background: #ffe34a !important;
+  color: #000 !important;
+}
