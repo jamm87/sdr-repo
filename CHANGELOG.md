@@ -349,3 +349,11 @@ Live site: https://jamm87.github.io/sdr-repo/
   - The tagline in the header shortens with an ellipsis when space runs out and hides below 480 px, so the language selector stays in place.
   - `assets/social.png` rebuilt (source in `docs/images/social.html`); README title updated.
 - Commit: Rename to SDR Atlas with the dot globe logo.
+
+## 2026-12-28: quick SEO improvements
+
+- **Request:** apply the quick wins of the SEO audit.
+- **Done:**
+  - Longer page titles and descriptions that name WebSDR, KiwiSDR and OpenWebRX, in the six languages.
+  - "About SDR receivers" block in the footer with an introduction and four questions, closed by default, in the six languages.
+- Commit: SEO: descriptive titles and FAQ block.

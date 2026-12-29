@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SDR Atlas — online SDR receivers: map and links</title>
-  <meta name="description" content="Map and list of public SDR receivers (WebSDR, KiwiSDR, OpenWebRX) around the world.">
+  <title>SDR Atlas — WebSDR, KiwiSDR and OpenWebRX receiver map</title>
+  <meta name="description" content="Find public SDR receivers on a map (WebSDR, KiwiSDR, OpenWebRX), filter by country and band, and listen to radio in your browser with nothing to install.">
   <!-- seo -->
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -98,6 +98,20 @@
   </dialog>
 
   <footer class="footer" id="footer">
+    <details class="about">
+      <summary data-i18n="about_title">About SDR receivers: frequently asked questions</summary>
+      <div class="about-body">
+        <p data-i18n="about_intro">This directory gathers public SDR receivers from around the world in a map and a list. Filter them by country, type and band, and open them in your browser.</p>
+        <h2 data-i18n="faq_q1">What is an online SDR receiver?</h2>
+        <p data-i18n="faq_a1">It is a software-defined radio connected to the internet that you tune remotely from your browser.</p>
+        <h2 data-i18n="faq_q2">How are WebSDR, KiwiSDR and OpenWebRX different?</h2>
+        <p data-i18n="faq_a2">They are three systems for sharing a receiver over the web. KiwiSDR is a receiver with its own hardware; WebSDR and OpenWebRX are programs that work with various equipment.</p>
+        <h2 data-i18n="faq_q3">How do I listen to a receiver?</h2>
+        <p data-i18n="faq_a3">Choose it on the map or in the list and select “Open the receiver”. It opens in a new tab, where you choose the frequency. There is nothing to install.</p>
+        <h2 data-i18n="faq_q4">Why does a receiver not respond?</h2>
+        <p data-i18n="faq_a4">Each receiver is run by its owner and may be switched off or busy. Links are checked twice a week.</p>
+      </div>
+    </details>
     <p class="footer-author">Made by <a href="https://github.com/jamm87" rel="noopener">@jamm87</a> · <a href="https://github.com/jamm87/sdr-repo" rel="noopener">source on GitHub</a></p>
     <p class="footer-data">Data: <a href="https://rx-tx.info/table-sdr-points" rel="noopener">rx-tx.info</a> and <a href="http://websdr.org/" rel="noopener">websdr.org</a> · map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
     <nav class="footer-langs" aria-label="Language" data-i18n-attr="aria-label:language"><!-- languages --></nav>
